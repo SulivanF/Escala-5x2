@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planejamento Operacional Contínuo — Escalas 5x2, 12x36 e Férias</title>
+  <title>Planejamento Operacional — Escalas 5x2, 12x36 e Férias</title>
   <style>
     :root {
       --bg-main: #0c0d10;
@@ -19,60 +19,26 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-
-    body {
-      background: var(--bg-main);
-      color: var(--text);
-      padding: 18px;
-      font-size: 14px;
-    }
-
+    body { background: var(--bg-main); color: var(--text); padding: 18px; font-size: 14px; }
     .container { max-width: 1440px; margin: 0 auto; }
 
     .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 16px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border); margin-bottom: 14px;
     }
-
-    .top-bar .eyebrow {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: #60a5fa;
-      text-transform: uppercase;
-    }
-
-    .top-bar h1 {
-      font-size: 1.65rem;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
+    .top-bar .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; color: #60a5fa; text-transform: uppercase; }
+    .top-bar h1 { font-size: 1.65rem; font-weight: 800; margin-top: 2px; }
     .top-bar h1 span { color: var(--red); }
-
     .top-meta { text-align: right; font-size: 0.85rem; color: var(--muted); }
     .top-meta strong { color: var(--text); }
 
     .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 0.82rem;
+      display: flex; flex-wrap: wrap; gap: 18px; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;
+      margin-bottom: 16px; font-size: 0.82rem;
     }
-
     .legend-item { display: flex; align-items: center; gap: 7px; }
     .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
     .dot-blue { background: var(--blue); }
@@ -80,184 +46,92 @@
     .dot-purple { background: var(--purple); }
     .dot-red { background: var(--red); }
 
-    .tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
     .tab-btn {
-      background: var(--bg-card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 10px 18px;
-      border-radius: 7px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.86rem;
+      background: var(--bg-card); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
     }
-
-    .tab-btn.active {
-      background: var(--red);
-      color: #fff;
-      border-color: var(--red);
-    }
-
+    .tab-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 18px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; margin-bottom: 18px;
     }
-
     .card-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-      padding-left: 10px;
-      border-left: 4px solid var(--red);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      font-size: 0.95rem; font-weight: 800; text-transform: uppercase;
+      margin-bottom: 12px; padding-left: 10px; border-left: 4px solid var(--red);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
-
     .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
-      align-items: end;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; align-items: end;
     }
-
-    label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-bottom: 5px;
+    label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg-input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 0.86rem;
     }
-
-    input, select {
-      width: 100%;
-      background: var(--bg-input);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 0.86rem;
-    }
-
     .btn {
-      background: var(--red);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 9px 14px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-      text-transform: uppercase;
+      background: var(--red); color: #fff; border: none; border-radius: 6px;
+      padding: 9px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; text-transform: uppercase;
     }
-
     .btn:hover { background: var(--red-dark); }
-
-    .btn-secondary {
-      background: var(--bg-card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
+    .btn-secondary { background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #262b36; }
     .btn-sm { padding: 5px 10px; font-size: 0.73rem; }
+    .nav-month-group { display: flex; gap: 8px; align-items: center; }
 
-    .nav-month-group {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* Calendário Mensal Contínuo */
+    /* Calendário Mensal */
     .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(150px, 1fr));
-      border-top: 1px solid var(--border);
-      border-left: 1px solid var(--border);
-      overflow-x: auto;
+      display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr));
+      border-top: 1px solid var(--border); border-left: 1px solid var(--border); overflow-x: auto;
     }
-
     .cal-dow {
-      background: #1b2232;
-      color: #e5e7eb;
-      font-weight: 800;
-      font-size: 0.78rem;
-      text-align: center;
-      padding: 8px;
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      background: #1b2232; color: #e5e7eb; font-weight: 800; font-size: 0.78rem;
+      text-align: center; padding: 8px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
     }
-
     .cal-cell {
-      min-height: 158px;
-      background: var(--bg-card);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.74rem;
+      min-height: 158px; background: var(--bg-card); border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border); padding: 6px; display: flex;
+      flex-direction: column; gap: 4px; font-size: 0.74rem;
     }
-
     .cal-cell.empty { background: #101216; min-height: 90px; }
     .cal-cell.has-override { outline: 1px dashed #60a5fa; }
-
     .cal-date-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      border-bottom: 1px dashed #2b303c;
-      padding-bottom: 2px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; border-bottom: 1px dashed #2b303c; padding-bottom: 2px;
     }
-
     .parity-tag { font-size: 0.66rem; color: var(--muted); font-weight: 600; }
-
     .pill-a { background: var(--blue); color: #fff; padding: 2px 5px; border-radius: 3px; font-weight: 700; text-align: center; }
     .pill-b { background: var(--green); color: #fff; padding: 2px 5px; border-radius: 3px; font-weight: 700; text-align: center; }
     .pill-folga { background: #374151; color: #f9fafb; padding: 2px 5px; border-radius: 3px; font-weight: 700; text-align: center; }
     .pill-feriado { background: var(--red); color: #fff; padding: 2px 5px; border-radius: 3px; font-weight: 800; text-align: center; }
+    .pill-blank { background: #1f2430; color: var(--muted); padding: 2px 5px; border-radius: 3px; font-weight: 600; text-align: center; border: 1px dashed #374151; }
 
     .line-5x2 { color: #e5e7eb; line-height: 1.25; }
     .line-12x36 { color: #c4b5fd; font-weight: 600; line-height: 1.25; }
     .line-ferias { color: #fca5a5; font-weight: 700; border-left: 2px solid var(--red); padding-left: 4px; line-height: 1.25; }
     .line-obs { color: #93c5fd; font-style: italic; line-height: 1.2; }
 
-    /* Tabela Composição / Férias / Ajustes */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: var(--bg-card-2); color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
-
     .badge { padding: 2px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
     .badge-red { background: rgba(229, 9, 20, 0.22); color: #ff7b82; border: 1px solid rgba(229, 9, 20, 0.45); }
     .badge-green { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid rgba(22, 163, 74, 0.4); }
     .badge-purple { background: rgba(124, 58, 237, 0.22); color: #c4b5fd; border: 1px solid rgba(124, 58, 237, 0.45); }
 
     .footer-note {
-      font-size: 0.76rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 8px;
+      font-size: 0.76rem; color: var(--muted); display: flex;
+      justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 8px;
+    }
+    .info-banner {
+      background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #bfdbfe; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px;
+      font-size: 0.83rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
   </style>
 </head>
@@ -265,11 +139,11 @@
   <div class="container">
     <div class="top-bar">
       <div>
-        <div class="eyebrow">Planejamento Operacional Contínuo • Revezamento Semanal 5x2 & Plantão 12x36</div>
+        <div class="eyebrow">Planejamento Operacional • Escalas 5x2, Plantão 12x36 & Férias</div>
         <h1>Calendário de Escala — <span id="tituloMesAno">Dezembro 2026</span></h1>
       </div>
       <div class="top-meta">
-        <div><strong>22 Técnicos</strong> (16 na 5x2 + 6 na 12x36) • <strong>5 Unidades</strong></div>
+        <div><strong id="contadorTotalTecnicos">22 Técnicos</strong> (<span id="contador5x2">16</span> na 5x2 + <span id="contador12x36">6</span> na 12x36) • <strong>5 Unidades</strong></div>
         <div>Ampére, Dois Vizinhos, Realeza, Capanema e Capitão L. Marques</div>
       </div>
     </div>
@@ -282,17 +156,17 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('tab-calendario', this)">🗓️ Calendário Contínuo</button>
-      <button class="tab-btn" onclick="openTab('tab-equipe', this)">👥 Composição Nominal (22 Técnicos)</button>
+      <button class="tab-btn active" onclick="openTab('tab-calendario', this)">🗓️ Calendário de Escala</button>
+      <button class="tab-btn" onclick="openTab('tab-equipe', this)">👥 Composição Nominal (Técnicos & Grupos)</button>
       <button class="tab-btn" onclick="openTab('tab-ferias', this)">🏖️ Gestão de Férias Vinculada</button>
     </div>
 
-    <!-- ABA 1: CALENDÁRIO CONTÍNUO -->
+    <!-- ABA 1: CALENDÁRIO -->
     <div id="tab-calendario" class="tab-pane active">
       <div class="card">
         <div class="controls-grid">
           <div>
-            <label>Mês / Ano (Contínuo)</label>
+            <label>Mês / Ano</label>
             <div class="nav-month-group">
               <button type="button" class="btn btn-secondary btn-sm" onclick="stepMonth(-1)">◀</button>
               <input type="month" id="selectMes" value="2026-12" onchange="renderAll()" />
@@ -325,17 +199,25 @@
         </div>
       </div>
 
+      <div id="avisoMesEmBranco" class="info-banner" style="display:none;">
+        <span>ℹ️ <strong>Mês futuro em branco:</strong> Apenas Dezembro/2026 vem preenchido por padrão. Use o formulário <em>Ajuste Pontual de Escala por Data</em> abaixo ou clique no botão ao lado para preencher o mês selecionado automaticamente.</span>
+        <button type="button" class="btn btn-sm" onclick="preencherMesAutomatico()">Preencher Mês c/ Regra Contínua</button>
+      </div>
+
       <div class="card" style="padding:10px;">
         <div class="cal-grid" id="calGrid"></div>
         <div class="footer-note">
-          <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–12:00 / 13:45–19:00 (inversão semanal contínua) • 12x36: Turnos ímpares e pares</span>
-          <strong id="statusPeriodoLabel">Período contínuo ativo</strong>
+          <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–12:00 / 13:45–19:00 • 12x36: Turnos ímpares e pares</span>
+          <strong id="statusPeriodoLabel">Dezembro 2026 ativo</strong>
         </div>
       </div>
 
-      <!-- Ajuste Pontual de Escala em Qualquer Data (para escalas de meses seguintes) -->
+      <!-- Ajuste Pontual / Preenchimento por Data -->
       <div class="card">
-        <div class="card-title">✏️ Ajuste Pontual de Escala por Data (Meses Futuros / Compensações)</div>
+        <div class="card-title">
+          <span>✏️ Editar Datas / Lançar Nova Escala por Data</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="limparMesAtual()">Limpar Lançamentos do Mês Atual</button>
+        </div>
         <form id="formOverride" class="controls-grid" onsubmit="salvarOverride(event)">
           <div>
             <label>Data Específica</label>
@@ -344,27 +226,38 @@
           <div>
             <label>Regra do Dia (5x2)</label>
             <select id="ovTipo">
-              <option value="AUTO">Seguir Regra Semanal Contínua</option>
               <option value="G1A_G2B">G1 Turno A / G2 Turno B</option>
               <option value="G2A_G1B">G2 Turno A / G1 Turno B</option>
+              <option value="SABADO_G2B">Sábado: G2 Turno B (G1 Folga)</option>
+              <option value="SABADO_G1B">Sábado: G1 Turno B (G2 Folga)</option>
               <option value="FOLGA_GERAL">Folga Geral 5x2 (G1 + G2)</option>
               <option value="FERIADO">Feriado / Ponto Facultativo</option>
+              <option value="AUTO">Seguir Regra Semanal Automática (Dez)</option>
+            </select>
+          </div>
+          <div>
+            <label>Incluir Plantão 12x36 no dia?</label>
+            <select id="ovIncluir12x36">
+              <option value="SIM">Sim (Exibir Ímpar/Par)</option>
+              <option value="NAO">Não exibir 12x36</option>
             </select>
           </div>
           <div>
             <label>Observação / Escala Extra</label>
-            <input type="text" id="ovObs" placeholder="Ex: Escala compensação / Plantão reforço" />
+            <input type="text" id="ovObs" placeholder="Ex: Nova escala / Plantão reforço" />
           </div>
           <div>
             <button type="submit" class="btn" style="width:100%;">Aplicar na Data</button>
           </div>
         </form>
+
         <div class="table-wrap" style="margin-top:12px;">
           <table>
             <thead>
               <tr>
                 <th>Data</th>
                 <th>Regra Aplicada</th>
+                <th>12x36</th>
                 <th>Observação</th>
                 <th>Ação</th>
               </tr>
@@ -374,64 +267,75 @@
         </div>
       </div>
 
-      <!-- Quadro de Composição Nominal abaixo do calendário -->
+      <!-- Quadro Dinâmico de Composição Nominal dos Grupos -->
       <div class="card">
-        <div class="card-title">📊 Composição Nominal dos Grupos, Férias e Regras Operacionais</div>
+        <div class="card-title">
+          <span>📊 Composição Nominal dos Grupos, Férias e Regras Operacionais</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openTab('tab-equipe', document.querySelectorAll('.tab-btn')[1])">✏️ Editar Grupos e Técnicos</button>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Grupo / Regime</th>
-                <th>Ampére (8)</th>
-                <th>Dois Vizinhos (6)</th>
-                <th>Realeza (3)</th>
-                <th>Capanema (3)</th>
-                <th>Capitão (2)</th>
+                <th>Ampére</th>
+                <th>Dois Vizinhos</th>
+                <th>Realeza</th>
+                <th>Capanema</th>
+                <th>Capitão</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>Grupo G1 — 5x2 (7)</strong><br><small style="color:var(--muted)">Inicia Dez Turno A / Jan Turno B</small></td>
-                <td>Valdenor / Leonardo (Dupla)</td>
-                <td>Samuel / Edson (Dupla)</td>
-                <td>Alessandro / Kauan</td>
-                <td>—</td>
-                <td>Rodrigo (Solo)</td>
-              </tr>
-              <tr>
-                <td><strong>Grupo G2 — 5x2 (9)</strong><br><small style="color:var(--muted)">Inicia Dez Turno B / Jan Turno A</small></td>
-                <td>Ederson / Mateus • Guilherme / Wellinton</td>
-                <td>Cleverson / Renan (Dupla)</td>
-                <td>Serginho (Solo)</td>
-                <td>Odair (Solo)</td>
-                <td>Renan (Solo)</td>
-              </tr>
-              <tr>
-                <td><strong>Plantão 12x36 (6)</strong></td>
-                <td><strong>Ímp:</strong> Bruno | <strong>Par:</strong> Marcos</td>
-                <td><strong>Ímp:</strong> Marcio | <strong>Par:</strong> Lucas</td>
-                <td>—</td>
-                <td><strong>Ímp:</strong> Vinicios | <strong>Par:</strong> Victor</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td><strong>Férias Dez/26 – Jan/27+</strong></td>
-                <td>Valdenor: 21/12 a 04/01 • Marcos: 04/01 a 18/01 • Mateus: 10/03 a 30/03</td>
-                <td>Marcio: 21/12 a 04/01 • Cleverson: 05/01 a 24/01</td>
-                <td>Alessandro: 17/12 a 05/01</td>
-                <td>Vinicios: 22/12 a 05/01 • Odair: 22/02 a 13/03</td>
-                <td>Renan: 04/01 a 23/01 • Rodrigo: 01/02 a 20/02</td>
-              </tr>
-            </tbody>
+            <tbody id="tabelaResumoGruposBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- ABA 2: COMPOSIÇÃO NOMINAL (22 TÉCNICOS) -->
+    <!-- ABA 2: COMPOSIÇÃO NOMINAL (TÉCNICOS & GRUPOS) -->
     <div id="tab-equipe" class="tab-pane">
+      <!-- Formulário Editar/Adicionar Técnico -->
       <div class="card">
-        <div class="card-title">👥 Relação dos 22 Técnicos (16 na 5x2 + 6 no Plantão 12x36)</div>
+        <div class="card-title">➕ Adicionar / Editar Composição Nominal de Técnico</div>
+        <form id="formTecnico" class="controls-grid" onsubmit="salvarTecnico(event)">
+          <input type="hidden" id="tecIdx" value="-1" />
+          <div>
+            <label>Nome do Técnico</label>
+            <input type="text" id="tNome" placeholder="Ex: Valdenor" required />
+          </div>
+          <div>
+            <label>Unidade</label>
+            <select id="tCidade">
+              <option value="Ampére">Ampére</option>
+              <option value="Dois Vizinhos">Dois Vizinhos</option>
+              <option value="Realeza">Realeza</option>
+              <option value="Capanema">Capanema</option>
+              <option value="Capitão">Capitão</option>
+            </select>
+          </div>
+          <div>
+            <label>Regime / Grupo</label>
+            <select id="tRegime">
+              <option value="5x2-G1">5x2 — Grupo G1</option>
+              <option value="5x2-G2">5x2 — Grupo G2</option>
+              <option value="12x36">12x36 — Plantão</option>
+            </select>
+          </div>
+          <div>
+            <label>Dupla / Paridade / Observação</label>
+            <input type="text" id="tObs" placeholder="Ex: Dupla c/ Leonardo ou Plantão Ímpar" required />
+          </div>
+          <div>
+            <button type="submit" class="btn" style="width:100%;">Salvar Técnico</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabela Nominal dos Técnicos -->
+      <div class="card">
+        <div class="card-title">
+          <span>👥 Relação Nominal dos Técnicos</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="restaurarEquipePadrao()">Restaurar Padrão Original</button>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -441,11 +345,34 @@
                 <th>Regime / Grupo</th>
                 <th>Dupla / Observação</th>
                 <th>Regra de Escala</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody id="tabelaEquipeBody"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Edição dos Textos / Regras dos Grupos -->
+      <div class="card">
+        <div class="card-title">🛠️ Editar Descrição e Regras dos Grupos (Quadro Resumo)</div>
+        <form id="formGruposInfo" class="controls-grid" onsubmit="salvarGruposInfo(event)">
+          <div>
+            <label>Subtítulo Grupo G1</label>
+            <input type="text" id="g1Sub" />
+          </div>
+          <div>
+            <label>Subtítulo Grupo G2</label>
+            <input type="text" id="g2Sub" />
+          </div>
+          <div>
+            <label>Subtítulo Plantão 12x36</label>
+            <input type="text" id="g12Sub" />
+          </div>
+          <div>
+            <button type="submit" class="btn" style="width:100%;">Salvar Descrições dos Grupos</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -505,8 +432,7 @@
   </div>
 
   <script>
-    // 22 Técnicos (16 na 5x2 G1/G2 + 6 no 12x36 Ímpar/Par)
-    const equipe22 = [
+    const equipePadrao = [
       { nome: "Valdenor", cidade: "Ampére", regime: "5x2-G1", obs: "Dupla c/ Leonardo" },
       { nome: "Leonardo", cidade: "Ampére", regime: "5x2-G1", obs: "Dupla c/ Valdenor" },
       { nome: "Samuel", cidade: "Dois Vizinhos", regime: "5x2-G1", obs: "Dupla c/ Edson" },
@@ -533,6 +459,12 @@
       { nome: "Victor", cidade: "Capanema", regime: "12x36", obs: "Plantão Par" }
     ];
 
+    const gruposInfoPadrao = {
+      g1Sub: "Inicia Dez Turno A / Revezamento semanal",
+      g2Sub: "Inicia Dez Turno B / Revezamento semanal",
+      g12Sub: "Escala dias Ímpares e Pares"
+    };
+
     const feriasPadrao = [
       { nome: "Alessandro", cidade: "Realeza", inicio: "2026-12-17", fim: "2027-01-05" },
       { nome: "Valdenor", cidade: "Ampére", inicio: "2026-12-21", fim: "2027-01-04" },
@@ -551,8 +483,10 @@
       "2027-01-01": "FERIADO — ANO NOVO"
     };
 
+    let equipeLista = JSON.parse(localStorage.getItem("ampere_equipe_v2")) || JSON.parse(JSON.stringify(equipePadrao));
+    let gruposInfo = JSON.parse(localStorage.getItem("ampere_grupos_info_v2")) || { ...gruposInfoPadrao };
     let feriasLista = JSON.parse(localStorage.getItem("ampere_ferias_cal_v1")) || feriasPadrao;
-    let escalaOverrides = JSON.parse(localStorage.getItem("ampere_escala_overrides_v1")) || {};
+    let escalaOverrides = JSON.parse(localStorage.getItem("ampere_escala_overrides_v2")) || {};
 
     function toDate(iso) {
       const [y, m, d] = iso.split("-").map(Number);
@@ -586,7 +520,6 @@
       return feriasLista.filter(f => dt >= toDate(f.inicio) && dt <= toDate(f.fim));
     }
 
-    // Cálculo contínuo de semanas a partir da segunda-feira 07/12/2026
     function isG1TurnoAContinuo(dateObj) {
       const refMonday = new Date(2026, 11, 7);
       const msPerWeek = 7 * 24 * 60 * 60 * 1000;
@@ -595,78 +528,105 @@
       return weekIndex % 2 === 0;
     }
 
+    function getNomesGrupo(regime) {
+      return equipeLista.filter(t => t.regime === regime).map(t => t.nome).join(", ");
+    }
+
     function getRegraDia(dateObj) {
       const iso = toISO(dateObj);
+      const ym = iso.slice(0, 7);
       const day = dateObj.getDate();
       const dow = dateObj.getDay();
       const parity = day % 2 === 0 ? "Par" : "Ímpar";
       const override = escalaOverrides[iso];
 
-      let g1IsTurnoA = isG1TurnoAContinuo(dateObj);
+      // Apenas Dezembro/2026 vem preenchido automaticamente; outros meses ficam em branco até serem editados
+      const isMesPreenchidoPadrao = (ym === "2026-12");
+
       let headerBadge1 = "";
       let headerBadge2 = "";
       let status5x2 = "";
+      let mostrar12x36NoDia = isMesPreenchidoPadrao;
+      let diaEmBranco = false;
 
       const applyG1A_G2B = () => {
         headerBadge1 = `<div class="pill-a">G1 • TURNO A</div>`;
         headerBadge2 = `<div class="pill-b">G2 • TURNO B</div>`;
-        status5x2 = `5x2: Todos (G1 Turno A / G2 Turno B)`;
+        status5x2 = `5x2: G1 Turno A / G2 Turno B`;
       };
 
       const applyG2A_G1B = () => {
         headerBadge1 = `<div class="pill-a">G2 • TURNO A</div>`;
         headerBadge2 = `<div class="pill-b">G1 • TURNO B</div>`;
-        status5x2 = `5x2: Todos (G2 Turno A / G1 Turno B)`;
+        status5x2 = `5x2: G2 Turno A / G1 Turno B`;
       };
 
-      if (override && override.tipo !== "AUTO") {
+      const applySabadoG2B = () => {
+        headerBadge1 = `<div class="pill-b">G2 • TURNO B</div>`;
+        headerBadge2 = `<div class="pill-folga">G1 • FOLGA (1/3)</div>`;
+        status5x2 = `5x2 Sáb: G2 (${getNomesGrupo("5x2-G2")})`;
+      };
+
+      const applySabadoG1B = () => {
+        headerBadge1 = `<div class="pill-b">G1 • TURNO B</div>`;
+        headerBadge2 = `<div class="pill-folga">G2 • FOLGA (1/3)</div>`;
+        status5x2 = `5x2 Sáb: G1 (${getNomesGrupo("5x2-G1")})`;
+      };
+
+      if (override) {
+        mostrar12x36NoDia = (override.incluir12x36 !== "NAO");
         if (override.tipo === "G1A_G2B") applyG1A_G2B();
         else if (override.tipo === "G2A_G1B") applyG2A_G1B();
+        else if (override.tipo === "SABADO_G2B") applySabadoG2B();
+        else if (override.tipo === "SABADO_G1B") applySabadoG1B();
         else if (override.tipo === "FOLGA_GERAL") {
           headerBadge1 = `<div class="pill-folga">FOLGA 5x2 (G1 + G2)</div>`;
           status5x2 = `Folga Geral 5x2: Todos`;
         } else if (override.tipo === "FERIADO") {
           headerBadge1 = `<div class="pill-feriado">FERIADO / AJUSTE</div>`;
           status5x2 = `5x2: Conforme ajuste operacional`;
+        } else if (override.tipo === "AUTO") {
+          const g1IsTurnoA = isG1TurnoAContinuo(dateObj);
+          if (dow === 0) {
+            headerBadge1 = `<div class="pill-folga">FOLGA 5x2 (G1 + G2)</div>`;
+            status5x2 = `Folga Geral 5x2: Todos`;
+          } else if (dow === 6) {
+            g1IsTurnoA ? applySabadoG2B() : applySabadoG1B();
+          } else {
+            g1IsTurnoA ? applyG1A_G2B() : applyG2A_G1B();
+          }
         }
-      } else if (dow === 0) {
-        headerBadge1 = `<div class="pill-folga">FOLGA 5x2 (G1 + G2)</div>`;
-        status5x2 = `Folga Geral 5x2: Todos`;
-      } else if (dow === 6) {
-        if (g1IsTurnoA) {
-          headerBadge1 = `<div class="pill-b">G2 • TURNO B</div>`;
-          headerBadge2 = `<div class="pill-folga">G1 • FOLGA (1/3)</div>`;
-          status5x2 = `5x2: G2 (Ed/Mat, Gui/Well, Clev/Renan, Serginho, Odair, Renan Cap)`;
-        } else {
-          headerBadge1 = `<div class="pill-b">G1 • TURNO B</div>`;
-          headerBadge2 = `<div class="pill-folga">G2 • FOLGA (1/3)</div>`;
-          status5x2 = `5x2: G1 (Val/Leo, Aless/Kauan, Sam/Edson, Rodrigo)`;
-        }
+      } else if (!isMesPreenchidoPadrao) {
+        // Outros meses em branco
+        diaEmBranco = true;
+        headerBadge1 = `<div class="pill-blank">A DEFINIR</div>`;
+        status5x2 = "";
+        mostrar12x36NoDia = false;
       } else {
-        if (feriadosFixos[iso]) {
+        // Regra padrão de Dezembro 2026
+        const g1IsTurnoA = isG1TurnoAContinuo(dateObj);
+        if (dow === 0) {
+          headerBadge1 = `<div class="pill-folga">FOLGA 5x2 (G1 + G2)</div>`;
+          status5x2 = `Folga Geral 5x2: Todos`;
+        } else if (dow === 6) {
+          g1IsTurnoA ? applySabadoG2B() : applySabadoG1B();
+        } else if (feriadosFixos[iso]) {
           headerBadge1 = `<div class="pill-feriado">${feriadosFixos[iso]}</div>`;
           status5x2 = `5x2: Conforme escala / feriado`;
-        } else if (g1IsTurnoA) {
-          applyG1A_G2B();
         } else {
-          applyG2A_G1B();
+          g1IsTurnoA ? applyG1A_G2B() : applyG2A_G1B();
         }
       }
 
-      const impares = ["Bruno", "Marcio", "Vinicios"];
-      const pares = ["Marcos", "Lucas", "Victor"];
-      const ativos12x36 = parity === "Ímpar" ? impares : pares;
+      const ativos12x36 = mostrar12x36NoDia
+        ? equipeLista
+            .filter(t => t.regime === "12x36" && (parity === "Ímpar" ? t.obs.toLowerCase().includes("ímpar") : t.obs.toLowerCase().includes("par")))
+            .map(t => t.nome)
+        : [];
 
       return {
-        iso,
-        day,
-        dow,
-        parity,
-        headerBadge1,
-        headerBadge2,
-        status5x2,
-        ativos12x36,
-        obs: override ? override.obs : ""
+        iso, day, dow, parity, headerBadge1, headerBadge2, status5x2,
+        ativos12x36, diaEmBranco, obs: override ? override.obs : ""
       };
     }
 
@@ -679,9 +639,13 @@
       const dtRef = new Date(year, month - 1, 1);
       const nomeMesFormatado = dtRef.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       const tituloCap = nomeMesFormatado.charAt(0).toUpperCase() + nomeMesFormatado.slice(1);
-
       document.getElementById("tituloMesAno").textContent = tituloCap;
-      document.getElementById("statusPeriodoLabel").textContent = `Calendário contínuo • ${tituloCap}`;
+
+      const isDezembro = (ym === "2026-12");
+      document.getElementById("avisoMesEmBranco").style.display = isDezembro ? "none" : "flex";
+      document.getElementById("statusPeriodoLabel").textContent = isDezembro
+        ? `Dezembro 2026 • Escala preenchida`
+        : `${tituloCap} • Mês em branco (edite as datas abaixo)`;
 
       const firstDay = new Date(year, month - 1, 1);
       const lastDay = new Date(year, month, 0);
@@ -699,7 +663,7 @@
         const regra = getRegraDia(dt);
         const feriasHoje = getFeriasDoDia(regra.iso).filter(f => unidade === "TODAS" || f.cidade === unidade);
 
-        const ativos12x36Filtrados = equipe22
+        const ativos12x36Filtrados = equipeLista
           .filter(t => t.regime === "12x36" && regra.ativos12x36.includes(t.nome))
           .filter(t => unidade === "TODAS" || t.cidade === unidade)
           .filter(t => regimeFiltro === "TODOS" || regimeFiltro === "12x36")
@@ -711,14 +675,14 @@
         const mostrar5x2 = regimeFiltro === "TODOS" || regimeFiltro === "5x2-G1" || regimeFiltro === "5x2-G2";
         const hasOvClass = escalaOverrides[regra.iso] ? " has-override" : "";
 
-        html += `<div class="cal-cell${hasOvClass}">
+        html += `<div class="cal-cell${hasOvClass}" onclick="selecionarDataRapida('${regra.iso}')" style="cursor:pointer;" title="Clique para editar esta data">
           <div class="cal-date-row">
             <span>${d}</span>
             <span class="parity-tag">${regra.parity}</span>
           </div>
           ${mostrar5x2 ? regra.headerBadge1 : ""}
           ${mostrar5x2 && regra.headerBadge2 ? regra.headerBadge2 : ""}
-          ${mostrar5x2 ? `<div class="line-5x2">${regra.status5x2}</div>` : ""}
+          ${mostrar5x2 && regra.status5x2 ? `<div class="line-5x2">${regra.status5x2}</div>` : ""}
           ${ativos12x36Filtrados.length ? `<div class="line-12x36">12x36 (${regra.parity}): ${ativos12x36Filtrados.join(", ")}</div>` : ""}
           ${feriasHoje.length ? `<div class="line-ferias">Férias: ${feriasHoje.map(f => `${f.nome} (${f.cidade})`).join(", ")}</div>` : ""}
           ${regra.obs ? `<div class="line-obs">Obs: ${regra.obs}</div>` : ""}
@@ -728,26 +692,51 @@
       document.getElementById("calGrid").innerHTML = html;
     }
 
+    function selecionarDataRapida(iso) {
+      document.getElementById("ovData").value = iso;
+      document.getElementById("ovData").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function preencherMesAutomatico() {
+      const ym = document.getElementById("selectMes").value;
+      const [year, month] = ym.split("-").map(Number);
+      const lastDay = new Date(year, month, 0).getDate();
+      for (let d = 1; d <= lastDay; d++) {
+        const iso = `${ym}-${String(d).padStart(2, "0")}`;
+        if (!escalaOverrides[iso]) {
+          escalaOverrides[iso] = { tipo: "AUTO", incluir12x36: "SIM", obs: "" };
+        }
+      }
+      localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
+      renderAll();
+    }
+
+    function limparMesAtual() {
+      const ym = document.getElementById("selectMes").value;
+      if (!confirm(`Limpar todos os lançamentos personalizados de ${ym}?`)) return;
+      Object.keys(escalaOverrides).forEach(k => {
+        if (k.startsWith(ym)) delete escalaOverrides[k];
+      });
+      localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
+      renderAll();
+    }
+
     function salvarOverride(e) {
       e.preventDefault();
       const dataIso = document.getElementById("ovData").value;
       const tipo = document.getElementById("ovTipo").value;
+      const incluir12x36 = document.getElementById("ovIncluir12x36").value;
       const obs = document.getElementById("ovObs").value.trim();
 
-      if (tipo === "AUTO" && !obs) {
-        delete escalaOverrides[dataIso];
-      } else {
-        escalaOverrides[dataIso] = { tipo, obs };
-      }
-
-      localStorage.setItem("ampere_escala_overrides_v1", JSON.stringify(escalaOverrides));
+      escalaOverrides[dataIso] = { tipo, incluir12x36, obs };
+      localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
       document.getElementById("formOverride").reset();
       renderAll();
     }
 
     function removerOverride(dataIso) {
       delete escalaOverrides[dataIso];
-      localStorage.setItem("ampere_escala_overrides_v1", JSON.stringify(escalaOverrides));
+      localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
       renderAll();
     }
 
@@ -755,34 +744,137 @@
       const entries = Object.entries(escalaOverrides).sort((a, b) => a[0].localeCompare(b[0]));
       const tbody = document.getElementById("tabelaOverridesBody");
       if (!entries.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted)">Nenhum ajuste pontual salvo. O calendário segue a regra contínua automática.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nenhum lançamento manual cadastrado. Clique em qualquer dia do calendário para editar.</td></tr>`;
         return;
       }
       tbody.innerHTML = entries.map(([iso, val]) => `<tr>
         <td><strong>${fmtBR(iso)}</strong></td>
         <td><span class="badge badge-purple">${val.tipo}</span></td>
+        <td>${val.incluir12x36 || "SIM"}</td>
         <td>${val.obs || "—"}</td>
         <td><button type="button" class="btn btn-sm" onclick="removerOverride('${iso}')">Remover</button></td>
       </tr>`).join("");
     }
 
+    // CRUD Composição Nominal dos Técnicos
+    function salvarTecnico(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById("tecIdx").value);
+      const item = {
+        nome: document.getElementById("tNome").value.trim(),
+        cidade: document.getElementById("tCidade").value,
+        regime: document.getElementById("tRegime").value,
+        obs: document.getElementById("tObs").value.trim()
+      };
+      if (idx >= 0) {
+        equipeLista[idx] = item;
+        document.getElementById("tecIdx").value = "-1";
+      } else {
+        equipeLista.push(item);
+      }
+      localStorage.setItem("ampere_equipe_v2", JSON.stringify(equipeLista));
+      document.getElementById("formTecnico").reset();
+      renderAll();
+    }
+
+    function editarTecnico(idx) {
+      const t = equipeLista[idx];
+      document.getElementById("tecIdx").value = idx;
+      document.getElementById("tNome").value = t.nome;
+      document.getElementById("tCidade").value = t.cidade;
+      document.getElementById("tRegime").value = t.regime;
+      document.getElementById("tObs").value = t.obs;
+      document.getElementById("formTecnico").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function excluirTecnico(idx) {
+      if (!confirm(`Remover técnico ${equipeLista[idx].nome}?`)) return;
+      equipeLista.splice(idx, 1);
+      localStorage.setItem("ampere_equipe_v2", JSON.stringify(equipeLista));
+      renderAll();
+    }
+
+    function restaurarEquipePadrao() {
+      if (!confirm("Restaurar a lista original dos 22 técnicos e grupos?")) return;
+      equipeLista = JSON.parse(JSON.stringify(equipePadrao));
+      gruposInfo = { ...gruposInfoPadrao };
+      localStorage.setItem("ampere_equipe_v2", JSON.stringify(equipeLista));
+      localStorage.setItem("ampere_grupos_info_v2", JSON.stringify(gruposInfo));
+      renderAll();
+    }
+
+    function salvarGruposInfo(e) {
+      e.preventDefault();
+      gruposInfo = {
+        g1Sub: document.getElementById("g1Sub").value.trim(),
+        g2Sub: document.getElementById("g2Sub").value.trim(),
+        g12Sub: document.getElementById("g12Sub").value.trim()
+      };
+      localStorage.setItem("ampere_grupos_info_v2", JSON.stringify(gruposInfo));
+      renderAll();
+      alert("Descrições dos grupos atualizadas!");
+    }
+
     function renderEquipe() {
+      const total5x2 = equipeLista.filter(t => t.regime.startsWith("5x2")).length;
+      const total12x36 = equipeLista.filter(t => t.regime === "12x36").length;
+      document.getElementById("contadorTotalTecnicos").textContent = `${equipeLista.length} Técnicos`;
+      document.getElementById("contador5x2").textContent = total5x2;
+      document.getElementById("contador12x36").textContent = total12x36;
+
+      document.getElementById("g1Sub").value = gruposInfo.g1Sub;
+      document.getElementById("g2Sub").value = gruposInfo.g2Sub;
+      document.getElementById("g12Sub").value = gruposInfo.g12Sub;
+
       const tbody = document.getElementById("tabelaEquipeBody");
-      tbody.innerHTML = equipe22.map(t => {
+      tbody.innerHTML = equipeLista.map((t, idx) => {
         const badge = t.regime === "12x36"
           ? `<span class="badge badge-purple">${t.regime}</span>`
           : `<span class="badge badge-green">${t.regime}</span>`;
         const regra = t.regime === "12x36"
-          ? `Plantão 12x36 em dias ${t.obs.includes("Ímpar") ? "Ímpares" : "Pares"}`
-          : `Revezamento semanal contínuo Turno A / Turno B`;
+          ? `Plantão 12x36 (${t.obs})`
+          : `Revezamento 5x2 Turno A / Turno B`;
         return `<tr>
           <td><strong>${t.nome}</strong></td>
           <td>${t.cidade}</td>
           <td>${badge}</td>
           <td>${t.obs}</td>
           <td>${regra}</td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editarTecnico(${idx})">Editar</button>
+            <button type="button" class="btn btn-sm" onclick="excluirTecnico(${idx})">Excluir</button>
+          </td>
         </tr>`;
       }).join("");
+    }
+
+    function renderResumoGrupos() {
+      const cidades = ["Ampére", "Dois Vizinhos", "Realeza", "Capanema", "Capitão"];
+      const formatarCelula = (regime, cidade) => {
+        const lista = equipeLista.filter(t => t.regime === regime && t.cidade === cidade);
+        if (!lista.length) return "—";
+        return lista.map(t => `${t.nome} <small style="color:var(--muted)">(${t.obs})</small>`).join("<br>");
+      };
+
+      const g1Count = equipeLista.filter(t => t.regime === "5x2-G1").length;
+      const g2Count = equipeLista.filter(t => t.regime === "5x2-G2").length;
+      const g12Count = equipeLista.filter(t => t.regime === "12x36").length;
+
+      const tbody = document.getElementById("tabelaResumoGruposBody");
+      tbody.innerHTML = `
+        <tr>
+          <td><strong>Grupo G1 — 5x2 (${g1Count})</strong><br><small style="color:var(--muted)">${gruposInfo.g1Sub}</small></td>
+          ${cidades.map(c => `<td>${formatarCelula("5x2-G1", c)}</td>`).join("")}
+        </tr>
+        <tr>
+          <td><strong>Grupo G2 — 5x2 (${g2Count})</strong><br><small style="color:var(--muted)">${gruposInfo.g2Sub}</small></td>
+          ${cidades.map(c => `<td>${formatarCelula("5x2-G2", c)}</td>`).join("")}
+        </tr>
+        <tr>
+          <td><strong>Plantão 12x36 (${g12Count})</strong><br><small style="color:var(--muted)">${gruposInfo.g12Sub}</small></td>
+          ${cidades.map(c => `<td>${formatarCelula("12x36", c)}</td>`).join("")}
+        </tr>
+      `;
     }
 
     function renderFerias() {
@@ -847,12 +939,17 @@
       const ym = document.getElementById("selectMes").value || "2026-12";
       const unidade = document.getElementById("filtroUnidade").value;
       const feriasNoMes = feriasLista.filter(f => f.inicio.startsWith(ym) || f.fim.startsWith(ym));
+
+      const impares = equipeLista.filter(t => t.regime === "12x36" && t.obs.toLowerCase().includes("ímpar")).map(t => t.nome).join(", ");
+      const pares = equipeLista.filter(t => t.regime === "12x36" && t.obs.toLowerCase().includes("par")).map(t => t.nome).join(", ");
+
       let msg = `📅 *ESCALA REGIONAL AMPÉRE (${ym})*\nUnidade: *${unidade}*\n\n`;
-      msg += `*12x36 Ímpares:* Bruno, Marcio, Vinicios\n*12x36 Pares:* Marcos, Lucas, Victor\n\n`;
+      msg += `*12x36 Ímpares:* ${impares}\n*12x36 Pares:* ${pares}\n\n`;
       msg += `*Férias no período:*\n`;
       msg += feriasNoMes.length
         ? feriasNoMes.map(f => `• ${f.nome} (${f.cidade}): ${fmtBR(f.inicio)} a ${fmtBR(f.fim)}`).join("\n")
         : "• Nenhuma férias registrada no mês.";
+
       navigator.clipboard.writeText(msg);
       alert("Resumo copiado para o Telegram!");
     }
@@ -868,6 +965,7 @@
       renderCalendario();
       renderOverrides();
       renderEquipe();
+      renderResumoGrupos();
       renderFerias();
     }
 
