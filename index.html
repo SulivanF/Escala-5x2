@@ -179,7 +179,7 @@
       background: var(--bg-card-2); border: 1px solid var(--border);
       border-radius: 8px; padding: 12px; margin-top: 12px;
       white-space: pre-wrap; font-family: Consolas, monospace; font-size: 0.8rem;
-      color: #e5e7eb; max-height: 360px; overflow-y: auto;
+      color: #e5e7eb; max-height: 420px; overflow-y: auto;
     }
 
     /* Modal de Pessoas no Dia */
@@ -281,7 +281,7 @@
     </div>
 
     <div id="avisoMesEmBranco" class="info-banner" style="display:none;">
-      <span>ℹ️ <strong>Mês seguinte em branco:</strong> Use o formulário <em>Ajuste Pontual de Escala por Data</em> abaixo ou clique no botão ao lado para preencher o mês com a mesma regra intercalando as equipes (domingo sem operação).</span>
+      <span>ℹ️ <strong>Mês seguinte em branco:</strong> Use o formulário <em>Editar Datas / Lançar Nova Escala por Data</em> abaixo ou clique no botão ao lado para preencher o mês com a mesma regra intercalando as equipes (domingo sem operação).</span>
       <button type="button" class="btn btn-sm" onclick="preencherMesAutomatico()">Preencher Mês Intercalando Equipes</button>
     </div>
 
@@ -292,7 +292,7 @@
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="footer-note">
-        <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–12:00 / 13:45–19:00 • Domingo: Sem operação • 12x36: Ímpar (laranja) e Par (roxo)</span>
+        <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–12:00 / 13:45–19:00 • 12x36: 08:00–13:00 / 14:00–20:00 (Ímpar laranja / Par roxo)</span>
         <strong id="statusPeriodoLabel">Dezembro 2026 ativo</strong>
       </div>
     </div>
@@ -400,18 +400,26 @@
       </div>
     </div>
 
-    <!-- RELATÓRIO SEMANAL POR CIDADE -->
+    <!-- RELATÓRIO SEMANAL E MENSAL POR CIDADE -->
     <div class="card">
       <div class="card-title">
-        <span>📋 Relatório de Escalados e Horários da Semana (Por Cidade)</span>
+        <span>📋 Relatório de Escalados e Horários (Semanal e Mensal por Cidade)</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="copiarRelatorioSemana()">Copiar Relatório</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copiarRelatorioPeriodo()">Copiar Relatório</button>
+          <button type="button" class="btn btn-sm" onclick="exportarRelatorioPDF()">📄 Exportar PDF</button>
         </div>
       </div>
       <div class="controls-grid">
         <div>
+          <label>Tipo de Relatório</label>
+          <select id="tipoRelatorio" onchange="onTipoRelatorioAlterado()">
+            <option value="SEMANAL">Semanal</option>
+            <option value="MENSAL">Mensal</option>
+          </select>
+        </div>
+        <div>
           <label>Cidade do Relatório</label>
-          <select id="relatorioCidade" onchange="renderRelatorioSemana()">
+          <select id="relatorioCidade" onchange="renderRelatorioPeriodo()">
             <option value="TODAS">Todas as Cidades</option>
             <option value="Ampére">Ampére</option>
             <option value="Dois Vizinhos">Dois Vizinhos</option>
@@ -420,12 +428,12 @@
             <option value="Capitão">Capitão</option>
           </select>
         </div>
-        <div>
+        <div id="boxSelecaoSemana">
           <label>Semana do Mês</label>
-          <select id="relatorioSemana" onchange="renderRelatorioSemana()"></select>
+          <select id="relatorioSemana" onchange="renderRelatorioPeriodo()"></select>
         </div>
       </div>
-      <div id="relatorioSemanaSaida" class="report-box"></div>
+      <div id="relatorioPeriodoSaida" class="report-box"></div>
     </div>
 
     <!-- Ajuste Pontual / Preenchimento por Data -->
@@ -939,8 +947,8 @@
     const isMesSeguinte = (ym > "2026-12");
     document.getElementById("avisoMesEmBranco").style.display = isMesSeguinte ? "flex" : "none";
     document.getElementById("statusPeriodoLabel").textContent = isDezembro
-      ? `Dezembro 2026 • Domingo sem trabalho • 12x36 Ímpar (laranja) / Par (roxo)`
-      : `${tituloCap} • Domingo sem trabalho • 12x36 Ímpar (laranja) / Par (roxo)`;
+      ? `Dezembro 2026 • 12x36: 08:00–13:00 / 14:00–20:00 • Ímpar (laranja) / Par (roxo)`
+      : `${tituloCap} • 12x36: 08:00–13:00 / 14:00–20:00 • Ímpar (laranja) / Par (roxo)`;
 
     const firstDay = new Date(year, month - 1, 1);
     const lastDay = new Date(year, month, 0);
@@ -1145,7 +1153,7 @@
     alert(`${loteRotulo} (${grupo}) preenchido em ${diasPreenchidos} dia(s) ${escopoMsg} (${turno}).`);
   }
 
-  /* Relatório Semanal por Cidade e Horários */
+  /* Relatório Semanal e Mensal por Cidade e Horários */
   function popularSemanasDoMes() {
     const ym = document.getElementById("selectMes").value || "2026-12";
     const [year, month] = ym.split("-").map(Number);
@@ -1193,91 +1201,131 @@
     });
   }
 
-  function getHorarioPorTurno(turnoStr, dow) {
+  function onTipoRelatorioAlterado() {
+    const tipo = document.getElementById("tipoRelatorio").value;
+    document.getElementById("boxSelecaoSemana").style.display = tipo === "SEMANAL" ? "block" : "none";
+    renderRelatorioPeriodo();
+  }
+
+  function getHorarioPorTurno(turnoStr, dow, is12x36 = false) {
     const t = (turnoStr || "").toLowerCase();
+    if (is12x36 || t.includes("12x36")) return "08:00–13:00 / 14:00–20:00 (12x36)";
     if (t.includes("turno a")) return "07:51–11:45 / 13:30–18:00";
     if (t.includes("turno b")) return "08:51–12:00 / 13:45–19:00";
-    if (t.includes("12x36")) return "Escala 12x36 (Plantão)";
     if (dow === 6) return "08:51–12:00 / 13:45–19:00 (Sáb)";
     return "Conforme escala / ajuste";
   }
 
-  function montarTextoRelatorioSemana() {
-    const cidade = document.getElementById("relatorioCidade").value;
-    const semanaVal = document.getElementById("relatorioSemana").value;
-    if (!semanaVal) return "Nenhuma semana disponível.";
+  function getIntervaloRelatorioAtual() {
+    const tipo = document.getElementById("tipoRelatorio").value;
+    if (tipo === "MENSAL") {
+      const ym = document.getElementById("selectMes").value || "2026-12";
+      const [year, month] = ym.split("-").map(Number);
+      const lastDay = new Date(year, month, 0).getDate();
+      const isoIni = `${ym}-01`;
+      const isoFim = `${ym}-${String(lastDay).padStart(2, "0")}`;
+      return {
+        tipo: "MENSAL",
+        isoIni,
+        isoFim,
+        dtIni: toDate(isoIni),
+        dtFim: toDate(isoFim),
+        labelPeriodo: `${fmtBR(isoIni)} a ${fmtBR(isoFim)} (${ym})`
+      };
+    }
 
+    const semanaVal = document.getElementById("relatorioSemana").value;
+    if (!semanaVal) return null;
     const [isoIni, isoFim] = semanaVal.split("_");
-    const dtIni = toDate(isoIni);
-    const dtFim = toDate(isoFim);
+    return {
+      tipo: "SEMANAL",
+      isoIni,
+      isoFim,
+      dtIni: toDate(isoIni),
+      dtFim: toDate(isoFim),
+      labelPeriodo: `${fmtBR(isoIni)} a ${fmtBR(isoFim)}`
+    };
+  }
+
+  function montarTextoRelatorioPeriodo() {
+    const cidade = document.getElementById("relatorioCidade").value;
+    const intervalo = getIntervaloRelatorioAtual();
+    if (!intervalo) return "Nenhum período disponível.";
+
     const nomesDow = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
     let linhas = [];
-    linhas.push(`RELATÓRIO SEMANAL DE ESCALA E HORÁRIOS`);
-    linhas.push(`Período: ${fmtBR(isoIni)} a ${fmtBR(isoFim)} | Cidade: ${cidade}`);
-    linhas.push(`Horários referência: Turno A (07:51–11:45 / 13:30–18:00) | Turno B (08:51–12:00 / 13:45–19:00) | Domingo: Sem trabalho`);
+    linhas.push(`RELATÓRIO ${intervalo.tipo} DE ESCALA E HORÁRIOS`);
+    linhas.push(`Período: ${intervalo.labelPeriodo} | Cidade: ${cidade}`);
+    linhas.push(`Horários: Turno A (07:51–11:45 / 13:30–18:00) | Turno B (08:51–12:00 / 13:45–19:00) | 12x36 (08:00–13:00 / 14:00–20:00, incl. dom/feriados)`);
     linhas.push(`------------------------------------------------------------`);
 
-    for (let d = new Date(dtIni); d <= dtFim; d.setDate(d.getDate() + 1)) {
+    for (let d = new Date(intervalo.dtIni); d <= intervalo.dtFim; d.setDate(d.getDate() + 1)) {
       const curr = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const regra = getRegraDia(curr, cidade);
       const feriasDia = getFeriasDoDia(regra.iso).filter(f => cidade === "TODAS" || f.cidade === cidade);
 
       const escaladosDia = [];
+      const adicionadosNoDia = new Set();
 
-      if (regra.dow !== 0) {
-        regra.pessoasAdd
-          .filter(p => cidade === "TODAS" || p.cidade === cidade)
-          .forEach(p => {
-            escaladosDia.push(`• ${p.nome} (${p.cidade}) — ${p.turno} [${getHorarioPorTurno(p.turno, regra.dow)}]${p.obs ? " • " + p.obs : ""}`);
-          });
+      // 1) Adições pontuais / em lote no dia (inclui 12x36 em qualquer dia, inclusive domingos e feriados)
+      regra.pessoasAdd
+        .filter(p => cidade === "TODAS" || p.cidade === cidade)
+        .forEach(p => {
+          const tec = equipeLista.find(t => t.nome.toLowerCase() === p.nome.toLowerCase());
+          const eh12x36 = (tec && tec.regime === "12x36") || (p.turno && p.turno.toLowerCase().includes("12x36"));
+          const rotuloTurno = eh12x36 ? `12x36 ${regra.parity}` : p.turno;
+          escaladosDia.push(`• ${p.nome} (${p.cidade}) — ${rotuloTurno} [${getHorarioPorTurno(p.turno, regra.dow, eh12x36)}]${p.obs ? " • " + p.obs : ""}`);
+          adicionadosNoDia.add(p.nome.toLowerCase());
+        });
+
+      // 2) Técnicos 12x36 ativos pela regra do dia (inclui domingos e feriados quando ativos)
+      equipeLista
+        .filter(t => t.regime === "12x36" && regra.ativos12x36.includes(t.nome))
+        .filter(t => cidade === "TODAS" || t.cidade === cidade)
+        .filter(t => !adicionadosNoDia.has(t.nome.toLowerCase()))
+        .forEach(t => {
+          const emFerias = feriasDia.some(f => f.nome === t.nome);
+          if (!emFerias) {
+            escaladosDia.push(`• ${t.nome} (${t.cidade}) — 12x36 ${regra.parity} [${getHorarioPorTurno("12x36", regra.dow, true)}]`);
+            adicionadosNoDia.add(t.nome.toLowerCase());
+          }
+        });
+
+      // 3) Equipes 5x2 (não operam aos domingos)
+      if (regra.dow !== 0 && !regra.diaEmBranco && regra.status5x2) {
+        const g1IsTurnoA = regra.headerBadge1.includes("G1 • TURNO A") || regra.headerBadge2.includes("G1 • TURNO A");
+        const g1Turno = g1IsTurnoA ? "Turno A" : "Turno B";
+        const g2Turno = g1IsTurnoA ? "Turno B" : "Turno A";
 
         equipeLista
-          .filter(t => t.regime === "12x36" && regra.ativos12x36.includes(t.nome))
+          .filter(t => t.regime === "5x2-G1" || t.regime === "5x2-G2")
           .filter(t => cidade === "TODAS" || t.cidade === cidade)
-          .filter(t => !regra.pessoasAdd.some(p => p.nome.toLowerCase() === t.nome.toLowerCase()))
+          .filter(t => !regra.pessoasRem.some(r => r.nome.toLowerCase() === t.nome.toLowerCase()))
+          .filter(t => !adicionadosNoDia.has(t.nome.toLowerCase()))
           .forEach(t => {
             const emFerias = feriasDia.some(f => f.nome === t.nome);
-            if (!emFerias) {
-              escaladosDia.push(`• ${t.nome} (${t.cidade}) — 12x36 ${regra.parity} [${getHorarioPorTurno("12x36", regra.dow)}]`);
+            if (emFerias) return;
+            if (regra.dow === 6) {
+              const sabG2 = regra.headerBadge1.includes("G2 • TURNO B");
+              if (sabG2 && t.regime === "5x2-G2") {
+                escaladosDia.push(`• ${t.nome} (${t.cidade}) — G2 Turno B [${getHorarioPorTurno("Turno B", 6, false)}]`);
+              } else if (!sabG2 && t.regime === "5x2-G1") {
+                escaladosDia.push(`• ${t.nome} (${t.cidade}) — G1 Turno B [${getHorarioPorTurno("Turno B", 6, false)}]`);
+              }
+            } else {
+              const turnoTec = t.regime === "5x2-G1" ? g1Turno : g2Turno;
+              const grupoCurto = t.regime === "5x2-G1" ? "G1" : "G2";
+              escaladosDia.push(`• ${t.nome} (${t.cidade}) — ${grupoCurto} ${turnoTec} [${getHorarioPorTurno(turnoTec, regra.dow, false)}]`);
             }
           });
-
-        if (!regra.diaEmBranco && regra.status5x2) {
-          const g1IsTurnoA = regra.headerBadge1.includes("G1 • TURNO A") || regra.headerBadge2.includes("G1 • TURNO A");
-          const g1Turno = g1IsTurnoA ? "Turno A" : "Turno B";
-          const g2Turno = g1IsTurnoA ? "Turno B" : "Turno A";
-
-          equipeLista
-            .filter(t => t.regime === "5x2-G1" || t.regime === "5x2-G2")
-            .filter(t => cidade === "TODAS" || t.cidade === cidade)
-            .filter(t => !regra.pessoasRem.some(r => r.nome.toLowerCase() === t.nome.toLowerCase()))
-            .filter(t => !regra.pessoasAdd.some(p => p.nome.toLowerCase() === t.nome.toLowerCase()))
-            .forEach(t => {
-              const emFerias = feriasDia.some(f => f.nome === t.nome);
-              if (emFerias) return;
-              if (regra.dow === 0) return;
-              if (regra.dow === 6) {
-                const sabG2 = regra.headerBadge1.includes("G2 • TURNO B");
-                if (sabG2 && t.regime === "5x2-G2") {
-                  escaladosDia.push(`• ${t.nome} (${t.cidade}) — G2 Turno B [${getHorarioPorTurno("Turno B", 6)}]`);
-                } else if (!sabG2 && t.regime === "5x2-G1") {
-                  escaladosDia.push(`• ${t.nome} (${t.cidade}) — G1 Turno B [${getHorarioPorTurno("Turno B", 6)}]`);
-                }
-              } else {
-                const turnoTec = t.regime === "5x2-G1" ? g1Turno : g2Turno;
-                const grupoCurto = t.regime === "5x2-G1" ? "G1" : "G2";
-                escaladosDia.push(`• ${t.nome} (${t.cidade}) — ${grupoCurto} ${turnoTec} [${getHorarioPorTurno(turnoTec, regra.dow)}]`);
-              }
-            });
-        }
       }
 
       linhas.push(`\n[${fmtBR(regra.iso)} — ${nomesDow[regra.dow]} (${regra.parity})]${regra.feriadoNac ? " ★ " + regra.feriadoNac : ""}`);
-      if (regra.dow === 0) {
-        linhas.push(`• Sem trabalho (Domingo)`);
-      } else if (escaladosDia.length) {
+      if (escaladosDia.length) {
         linhas.push(...escaladosDia);
+      } else if (regra.dow === 0) {
+        linhas.push(`• Sem escalados registrados (Domingo)`);
       } else {
         linhas.push(`• Sem escalados registrados / a definir`);
       }
@@ -1289,14 +1337,88 @@
     return linhas.join("\n");
   }
 
-  function renderRelatorioSemana() {
-    document.getElementById("relatorioSemanaSaida").textContent = montarTextoRelatorioSemana();
+  function renderRelatorioPeriodo() {
+    document.getElementById("relatorioPeriodoSaida").textContent = montarTextoRelatorioPeriodo();
   }
 
-  function copiarRelatorioSemana() {
-    const texto = montarTextoRelatorioSemana();
+  function copiarRelatorioPeriodo() {
+    const texto = montarTextoRelatorioPeriodo();
     navigator.clipboard.writeText(texto);
-    alert("Relatório semanal copiado!");
+    alert("Relatório copiado!");
+  }
+
+  function exportarRelatorioPDF() {
+    const cidade = document.getElementById("relatorioCidade").value;
+    const intervalo = getIntervaloRelatorioAtual();
+    const texto = montarTextoRelatorioPeriodo();
+
+    const escaped = texto
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">");
+
+    const win = window.open("", "_blank", "width=900,height=700");
+    if (!win) {
+      alert("Permita pop-ups para gerar o PDF do relatório.");
+      return;
+    }
+
+    win.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Relatório ${intervalo ? intervalo.tipo : ""} — ${cidade}</title>
+  <style>
+    body {
+      background: #ffffff;
+      color: #111827;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      padding: 28px;
+      line-height: 1.45;
+    }
+    .header {
+      border-bottom: 2px solid #c8102e;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header h1 { font-size: 18px; margin: 0; color: #111827; }
+    .header span { font-size: 12px; color: #4b5563; }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 14px;
+      color: #111827;
+    }
+    @media print {
+      body { padding: 12px; }
+      pre { border: none; background: #ffffff; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Relatório de Escalas — ${intervalo ? intervalo.tipo : ""}</h1>
+    <span>Cidade: <strong>${cidade}</strong> | Período: <strong>${intervalo ? intervalo.labelPeriodo : ""}</strong></span>
+  </div>
+  <pre>${escaped}</pre>
+  <script>
+    window.onload = function() {
+      window.print();
+    };
+  <\/script>
+</body>
+</html>`);
+    win.document.close();
   }
 
   function limparCalendario() {
@@ -1669,7 +1791,7 @@
   function renderAll() {
     popularSelectsLote();
     renderCalendario();
-    renderRelatorioSemana();
+    renderRelatorioPeriodo();
     renderOverrides();
     renderEquipe();
     renderResumoGrupos();
