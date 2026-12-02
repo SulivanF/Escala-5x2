@@ -105,6 +105,10 @@
     }
     .cal-cell.empty { background: #101216; min-height: 90px; }
     .cal-cell.has-override { outline: 1px dashed #ff6b72; }
+    .cal-cell.feriado-nacional {
+      background: rgba(229, 9, 20, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(229, 9, 20, 0.65);
+    }
     .cal-date-row {
       display: flex; justify-content: space-between; align-items: center;
       font-weight: 800; border-bottom: 1px dashed #2b303c; padding-bottom: 2px;
@@ -237,15 +241,12 @@
             <option value="12x36">12x36 — Plantão (Ímp/Par)</option>
           </select>
         </div>
-        <div>
-          <button type="button" class="btn" style="width:100%;" onclick="copiarResumoDia()">📲 Copiar Resumo do Mês p/ Telegram</button>
-        </div>
       </div>
     </div>
 
     <div id="avisoMesEmBranco" class="info-banner" style="display:none;">
-      <span>ℹ️ <strong>Mês futuro em branco:</strong> Apenas Dezembro/2026 vem preenchido por padrão. Use o formulário <em>Ajuste Pontual de Escala por Data</em> abaixo ou clique no botão ao lado para preencher o mês selecionado automaticamente.</span>
-      <button type="button" class="btn btn-sm" onclick="preencherMesAutomatico()">Preencher Mês c/ Regra Contínua</button>
+      <span>ℹ️ <strong>Mês seguinte em branco:</strong> Use o formulário <em>Ajuste Pontual de Escala por Data</em> abaixo ou clique no botão ao lado para preencher o mês com a mesma regra intercalando as equipes.</span>
+      <button type="button" class="btn btn-sm" onclick="preencherMesAutomatico()">Preencher Mês Intercalando Equipes</button>
     </div>
 
     <div class="card" style="padding:10px;">
@@ -588,9 +589,27 @@
   ];
 
   const feriadosFixos = {
-    "2026-12-25": "FERIADO — NATAL",
-    "2027-01-01": "FERIADO — ANO NOVO"
+    "2026-12-25": "FERIADO NACIONAL — NATAL",
+    "2027-01-01": "FERIADO NACIONAL — ANO NOVO"
   };
+
+  const feriadosNacionaisMesDia = {
+    "01-01": "FERIADO NACIONAL — CONFRATERNIZAÇÃO UNIVERSAL",
+    "04-21": "FERIADO NACIONAL — TIRADENTES",
+    "05-01": "FERIADO NACIONAL — DIA DO TRABALHADOR",
+    "09-07": "FERIADO NACIONAL — INDEPENDÊNCIA DO BRASIL",
+    "10-12": "FERIADO NACIONAL — N. SRA. APARECIDA",
+    "11-02": "FERIADO NACIONAL — FINADOS",
+    "11-15": "FERIADO NACIONAL — PROCLAMAÇÃO DA REPÚBLICA",
+    "11-20": "FERIADO NACIONAL — CONSCIÊNCIA NEGRA",
+    "12-25": "FERIADO NACIONAL — NATAL"
+  };
+
+  function getFeriadoNacional(iso) {
+    if (feriadosFixos[iso]) return feriadosFixos[iso];
+    const mmdd = iso.slice(5);
+    return feriadosNacionaisMesDia[mmdd] || null;
+  }
 
   let equipeLista = JSON.parse(localStorage.getItem("ampere_equipe_v2")) || JSON.parse(JSON.stringify(equipePadrao));
   let gruposInfo = JSON.parse(localStorage.getItem("ampere_grupos_info_v2")) || { ...gruposInfoPadrao };
@@ -660,14 +679,15 @@
     const override = escalaOverrides[iso];
     const ajustesPessoas = getPessoasAjusteDia(iso);
     const removidosNomes = ajustesPessoas.rem.map(r => r.nome.toLowerCase());
+    const feriadoNac = getFeriadoNacional(iso);
 
-    const isMesPreenchidoPadrao = (ym === "2026-12");
+    const isDezembro = (ym === "2026-12");
 
     let headerBadge1 = "";
     let headerBadge2 = "";
     let status5x2 = "";
-    let mostrar12x36NoDia = isMesPreenchidoPadrao;
-    let diaEmBranco = false;
+    let mostrar12x36NoDia = false;
+    let diaEmBranco = isDezembro;
 
     const g1AtivosStr = getNomesGrupoFiltrado("5x2-G1", removidosNomes);
     const g2AtivosStr = getNomesGrupoFiltrado("5x2-G2", removidosNomes);
@@ -694,6 +714,7 @@
     };
 
     if (override) {
+      diaEmBranco = false;
       mostrar12x36NoDia = (override.incluir12x36 !== "NAO");
       if (override.tipo === "G1A_G2B") applyG1A_G2B();
       else if (override.tipo === "G2A_G1B") applyG2A_G1B();
@@ -703,7 +724,7 @@
         headerBadge1 = `<div class="pill-folga">FOLGA 5x2 (G1 + G2)</div>`;
         status5x2 = `Folga Geral 5x2: Todos`;
       } else if (override.tipo === "FERIADO") {
-        headerBadge1 = `<div class="pill-feriado">FERIADO / AJUSTE</div>`;
+        headerBadge1 = `<div class="pill-feriado">${feriadoNac || "FERIADO / AJUSTE"}</div>`;
         status5x2 = `5x2: Conforme ajuste operacional`;
       } else if (override.tipo === "AUTO") {
         const g1IsTurnoA = isG1TurnoAContinuo(dateObj);
@@ -712,28 +733,31 @@
           status5x2 = `Folga Geral 5x2: Todos`;
         } else if (dow === 6) {
           g1IsTurnoA ? applySabadoG2B() : applySabadoG1B();
+        } else if (feriadoNac) {
+          headerBadge1 = `<div class="pill-feriado">${feriadoNac}</div>`;
+          g1IsTurnoA ? applyG1A_G2B() : applyG2A_G1B();
         } else {
           g1IsTurnoA ? applyG1A_G2B() : applyG2A_G1B();
         }
       }
-    } else if (!isMesPreenchidoPadrao) {
+    } else if (isDezembro) {
       diaEmBranco = true;
-      headerBadge1 = `<div class="pill-blank">A DEFINIR</div>`;
-      status5x2 = "";
       mostrar12x36NoDia = false;
-    } else {
-      const g1IsTurnoA = isG1TurnoAContinuo(dateObj);
-      if (dow === 0) {
-        headerBadge1 = `<div class="pill-folga">FOLGA 5x2 (G1 + G2)</div>`;
-        status5x2 = `Folga Geral 5x2: Todos`;
-      } else if (dow === 6) {
-        g1IsTurnoA ? applySabadoG2B() : applySabadoG1B();
-      } else if (feriadosFixos[iso]) {
-        headerBadge1 = `<div class="pill-feriado">${feriadosFixos[iso]}</div>`;
-        status5x2 = `5x2: Conforme escala / feriado`;
+      if (feriadoNac) {
+        headerBadge1 = `<div class="pill-feriado">${feriadoNac}</div>`;
       } else {
-        g1IsTurnoA ? applyG1A_G2B() : applyG2A_G1B();
+        headerBadge1 = `<div class="pill-blank">A DEFINIR</div>`;
       }
+      status5x2 = "";
+    } else {
+      diaEmBranco = true;
+      mostrar12x36NoDia = false;
+      if (feriadoNac) {
+        headerBadge1 = `<div class="pill-feriado">${feriadoNac}</div>`;
+      } else {
+        headerBadge1 = `<div class="pill-blank">A DEFINIR</div>`;
+      }
+      status5x2 = "";
     }
 
     const ativos12x36 = mostrar12x36NoDia
@@ -745,7 +769,7 @@
 
     return {
       iso, day, dow, parity, headerBadge1, headerBadge2, status5x2,
-      ativos12x36, diaEmBranco, obs: override ? override.obs : "",
+      ativos12x36, diaEmBranco, feriadoNac, obs: override ? override.obs : "",
       pessoasAdd: ajustesPessoas.add,
       pessoasRem: ajustesPessoas.rem
     };
@@ -763,10 +787,11 @@
     document.getElementById("tituloMesAno").textContent = tituloCap;
 
     const isDezembro = (ym === "2026-12");
-    document.getElementById("avisoMesEmBranco").style.display = isDezembro ? "none" : "flex";
+    const isMesSeguinte = (ym > "2026-12");
+    document.getElementById("avisoMesEmBranco").style.display = isMesSeguinte ? "flex" : "none";
     document.getElementById("statusPeriodoLabel").textContent = isDezembro
-      ? `Dezembro 2026 • Escala preenchida`
-      : `${tituloCap} • Mês em branco (edite as datas abaixo)`;
+      ? `Dezembro 2026 • Apenas férias (demais escalas manuais)`
+      : `${tituloCap} • Preenchimento manual ou regra intercalada`;
 
     const firstDay = new Date(year, month - 1, 1);
     const lastDay = new Date(year, month, 0);
@@ -797,9 +822,13 @@
 
       const mostrar5x2 = regimeFiltro === "TODOS" || regimeFiltro === "5x2-G1" || regimeFiltro === "5x2-G2";
       const temAjuste = Boolean(escalaOverrides[regra.iso] || regra.pessoasAdd.length || regra.pessoasRem.length);
-      const hasOvClass = temAjuste ? " has-override" : "";
+      const classesDia = [
+        "cal-cell",
+        hasOvClass = temAjuste ? "has-override" : "",
+        regra.feriadoNac ? "feriado-nacional" : ""
+      ].filter(Boolean).join(" ");
 
-      html += `<div class="cal-cell${hasOvClass}" onclick="abrirModalPessoasDia('${regra.iso}')" style="cursor:pointer;" title="Clique para adicionar ou excluir pessoas neste dia">
+      html += `<div class="${classesDia}" onclick="abrirModalPessoasDia('${regra.iso}')" style="cursor:pointer;" title="Clique para adicionar ou excluir pessoas neste dia">
         <div class="cal-date-row">
           <span>${d}</span>
           <span class="parity-tag">${regra.parity}</span>
@@ -944,6 +973,7 @@
 
   function preencherMesAutomatico() {
     const ym = document.getElementById("selectMes").value;
+    if (!ym || ym <= "2026-12") return;
     const [year, month] = ym.split("-").map(Number);
     const lastDay = new Date(year, month, 0).getDate();
     for (let d = 1; d <= lastDay; d++) {
@@ -1180,24 +1210,6 @@
     feriasLista.splice(idx, 1);
     localStorage.setItem("ampere_ferias_cal_v1", JSON.stringify(feriasLista));
     renderAll();
-  }
-
-  function copiarResumoDia() {
-    const ym = document.getElementById("selectMes").value || "2026-12";
-    const unidade = document.getElementById("filtroUnidade").value;
-    const feriasNoMes = feriasLista.filter(f => f.inicio.startsWith(ym) || f.fim.startsWith(ym));
-    const impares = equipeLista.filter(t => t.regime === "12x36" && t.obs.toLowerCase().includes("ímpar")).map(t => t.nome).join(", ");
-    const pares = equipeLista.filter(t => t.regime === "12x36" && t.obs.toLowerCase().includes("par")).map(t => t.nome).join(", ");
-
-    let msg = `📅 *ESCALA REGIONAL AMPÉRE (${ym})*\nUnidade: *${unidade}*\n\n`;
-    msg += `*12x36 Ímpares:* ${impares}\n*12x36 Pares:* ${pares}\n\n`;
-    msg += `*Férias no período:*\n`;
-    msg += feriasNoMes.length
-      ? feriasNoMes.map(f => `• ${f.nome} (${f.cidade}): ${fmtBR(f.inicio)} a ${fmtBR(f.fim)}`).join("\n")
-      : "• Nenhuma férias registrada no mês.";
-
-    navigator.clipboard.writeText(msg);
-    alert("Resumo copiado para o Telegram!");
   }
 
   function openTab(tabId, btn) {
