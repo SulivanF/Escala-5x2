@@ -150,7 +150,8 @@
 
     .line-g1 { color: #4ade80; font-weight: 600; border-left: 2px solid var(--green); padding-left: 4px; line-height: 1.25; }
     .line-g2 { color: #60a5fa; font-weight: 600; border-left: 2px solid var(--blue); padding-left: 4px; line-height: 1.25; }
-    .line-12x36 { color: #fb923c; font-weight: 700; border-left: 2px solid var(--orange); padding-left: 4px; line-height: 1.25; }
+    .line-12x36-impar { color: #fb923c; font-weight: 700; border-left: 2px solid var(--orange); padding-left: 4px; line-height: 1.25; }
+    .line-12x36-par { color: #c4b5fd; font-weight: 700; border-left: 2px solid var(--purple); padding-left: 4px; line-height: 1.25; }
     .line-pessoas-add { color: #86efac; font-weight: 700; border-left: 2px solid var(--green); padding-left: 4px; line-height: 1.25; }
     .line-ferias { color: #fca5a5; font-weight: 700; border-left: 2px solid var(--red); padding-left: 4px; line-height: 1.25; }
     .line-obs { color: #93c5fd; font-style: italic; line-height: 1.2; }
@@ -233,7 +234,8 @@
   <div class="legend-bar">
     <div class="legend-item"><span class="dot dot-green"></span> <strong>G1:</strong> Verde</div>
     <div class="legend-item"><span class="dot dot-blue"></span> <strong>G2:</strong> Azul</div>
-    <div class="legend-item"><span class="dot dot-orange"></span> <strong>12x36:</strong> Laranja (Ímp/Par)</div>
+    <div class="legend-item"><span class="dot dot-orange"></span> <strong>12x36 Ímpar:</strong> Laranja</div>
+    <div class="legend-item"><span class="dot dot-purple"></span> <strong>12x36 Par:</strong> Roxo</div>
     <div class="legend-item"><span class="dot dot-red"></span> <strong>Férias:</strong> Ausência programada</div>
   </div>
 
@@ -290,7 +292,7 @@
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="footer-note">
-        <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–12:00 / 13:45–19:00 • Domingo: Sem operação • 12x36: Ímpares e pares</span>
+        <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–12:00 / 13:45–19:00 • Domingo: Sem operação • 12x36: Ímpar (laranja) e Par (roxo)</span>
         <strong id="statusPeriodoLabel">Dezembro 2026 ativo</strong>
       </div>
     </div>
@@ -304,7 +306,7 @@
         <!-- Lote 12x36 -->
         <form class="sub-box" onsubmit="escalar12x36EmLote(event)">
           <div class="sub-box-title">
-            <span>🟠 Plantão 12x36 (Por Semana — Ímpares ou Pares)</span>
+            <span>🟠🟣 Plantão 12x36 (Por Semana — Ímpares Laranja / Pares Roxo)</span>
           </div>
           <div class="modal-grid-2">
             <div>
@@ -320,8 +322,8 @@
             <div>
               <label>Dias do Período</label>
               <select id="lote12Paridade">
-                <option value="IMPAR">Dias ÍMPARES da semana/mês</option>
-                <option value="PAR">Dias PARES da semana/mês</option>
+                <option value="IMPAR">Dias ÍMPARES (Laranja)</option>
+                <option value="PAR">Dias PARES (Roxo)</option>
               </select>
             </div>
             <div>
@@ -937,8 +939,8 @@
     const isMesSeguinte = (ym > "2026-12");
     document.getElementById("avisoMesEmBranco").style.display = isMesSeguinte ? "flex" : "none";
     document.getElementById("statusPeriodoLabel").textContent = isDezembro
-      ? `Dezembro 2026 • Domingo sem trabalho • Lotes semanais Seg–Sex / Ter–Sáb`
-      : `${tituloCap} • Domingo sem trabalho • Lotes semanais Seg–Sex / Ter–Sáb`;
+      ? `Dezembro 2026 • Domingo sem trabalho • 12x36 Ímpar (laranja) / Par (roxo)`
+      : `${tituloCap} • Domingo sem trabalho • 12x36 Ímpar (laranja) / Par (roxo)`;
 
     const firstDay = new Date(year, month - 1, 1);
     const lastDay = new Date(year, month, 0);
@@ -977,9 +979,9 @@
           const tec = equipeLista.find(t => t.nome.toLowerCase() === p.nome.toLowerCase());
           const regimeTec = tec ? tec.regime : null;
           const rotulo = `${p.nome} (${p.cidade})`;
-          if (regimeTec === "5x2-G1" || p.obs === "5x2-G1") {
+          if (regimeTec === "5x2-G1" || (p.obs && p.obs.includes("5x2-G1"))) {
             if (regimeFiltro === "TODOS" || regimeFiltro === "5x2-G1") addG1.push(rotulo);
-          } else if (regimeTec === "5x2-G2" || p.obs === "5x2-G2") {
+          } else if (regimeTec === "5x2-G2" || (p.obs && p.obs.includes("5x2-G2"))) {
             if (regimeFiltro === "TODOS" || regimeFiltro === "5x2-G2") addG2.push(rotulo);
           } else if (regimeTec === "12x36" || (p.turno && p.turno.includes("12x36"))) {
             if (regimeFiltro === "TODOS" || regimeFiltro === "12x36") add12x36.push(rotulo);
@@ -989,6 +991,7 @@
         });
 
       const todos12x36Dia = [...ativos12x36Filtrados, ...add12x36];
+      const classe12x36Dia = regra.parity === "Ímpar" ? "line-12x36-impar" : "line-12x36-par";
       const mostrarG1 = (regimeFiltro === "TODOS" || regimeFiltro === "5x2-G1");
       const mostrarG2 = (regimeFiltro === "TODOS" || regimeFiltro === "5x2-G2");
       const temAjuste = Boolean(escalaOverrides[regra.iso] || regra.pessoasAdd.length || regra.pessoasRem.length);
@@ -1012,7 +1015,7 @@
         ${regra.headerBadge2 ? regra.headerBadge2 : ""}
         ${g1Conteudo ? `<div class="line-g1">${g1Conteudo}</div>` : ""}
         ${g2Conteudo ? `<div class="line-g2">${g2Conteudo}</div>` : ""}
-        ${todos12x36Dia.length ? `<div class="line-12x36">12x36: ${todos12x36Dia.join(", ")}</div>` : ""}
+        ${todos12x36Dia.length ? `<div class="${classe12x36Dia}">12x36 (${regra.parity}): ${todos12x36Dia.join(", ")}</div>` : ""}
         ${addOutros.length ? `<div class="line-pessoas-add">+ ${addOutros.join(", ")}</div>` : ""}
         ${feriasHoje.length ? `<div class="line-ferias">Férias: ${feriasHoje.map(f => `${f.nome} (${f.cidade})`).join(", ")}</div>` : ""}
         ${regra.obs ? `<div class="line-obs">Obs: ${regra.obs}</div>` : ""}
@@ -1039,7 +1042,7 @@
     return { dtIni: toDate(isoIni), dtFim: toDate(isoFim), texto: `${fmtBR(isoIni)} a ${fmtBR(isoFim)}` };
   }
 
-  /* Escalar em Lote por Semana 12x36 (Ímpares / Pares) */
+  /* Escalar em Lote por Semana 12x36 (Ímpares Laranja / Pares Roxo) */
   function popularSelectsLote() {
     const sel12 = document.getElementById("lote12Tecnico");
     const atual = sel12.value;
@@ -1082,7 +1085,7 @@
     localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
     renderAll();
     const escopoMsg = intervalo ? `na semana (${intervalo.texto})` : `em ${ym}`;
-    alert(`${nome} escalado em ${count} dia(s) (${paridadeAlvo === "IMPAR" ? "ímpares" : "pares"}) ${escopoMsg}.`);
+    alert(`${nome} escalado em ${count} dia(s) (${paridadeAlvo === "IMPAR" ? "ímpares — laranja" : "pares — roxo"}) ${escopoMsg}.`);
   }
 
   /* Escalar em Lote por Semana 5x2 (Seg–Sex ou Ter–Sáb, sem domingo) */
@@ -1253,6 +1256,7 @@
             .forEach(t => {
               const emFerias = feriasDia.some(f => f.nome === t.nome);
               if (emFerias) return;
+              if (regra.dow === 0) return;
               if (regra.dow === 6) {
                 const sabG2 = regra.headerBadge1.includes("G2 • TURNO B");
                 if (sabG2 && t.regime === "5x2-G2") {
