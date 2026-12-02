@@ -69,6 +69,28 @@
       display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px; align-items: end;
     }
+    .lote-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .sub-box {
+      background: var(--bg-card-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px;
+    }
+    .sub-box-title {
+      font-size: 0.82rem; font-weight: 800; text-transform: uppercase;
+      color: #fff; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .dow-checks {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .dow-check {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      padding: 5px 8px; border-radius: 6px; font-size: 0.78rem; cursor: pointer;
+    }
+    .dow-check input { width: auto; margin: 0; }
+
     label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
     input, select, textarea {
       width: 100%; background: var(--bg-input); color: var(--text);
@@ -146,6 +168,12 @@
       color: #bfdbfe; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px;
       font-size: 0.83rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
+    .report-box {
+      background: var(--bg-card-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; margin-top: 12px;
+      white-space: pre-wrap; font-family: Consolas, monospace; font-size: 0.8rem;
+      color: #e5e7eb; max-height: 360px; overflow-y: auto;
+    }
 
     /* Modal de Pessoas no Dia */
     .modal-backdrop {
@@ -217,14 +245,14 @@
           <label>Mês / Ano</label>
           <div class="nav-month-group">
             <button type="button" class="btn btn-secondary btn-sm" onclick="stepMonth(-1)">◀</button>
-            <input type="month" id="selectMes" value="2026-12" onchange="renderAll()" />
+            <input type="month" id="selectMes" value="2026-12" onchange="onMesAlterado()" />
             <button type="button" class="btn btn-secondary btn-sm" onclick="stepMonth(1)">▶</button>
           </div>
         </div>
         <div>
-          <label>Filtrar Unidade</label>
+          <label>Filtrar Cidade / Unidade</label>
           <select id="filtroUnidade" onchange="renderAll()">
-            <option value="TODAS">Todas as Unidades</option>
+            <option value="TODAS">Todas as Cidades</option>
             <option value="Ampére">Ampére</option>
             <option value="Dois Vizinhos">Dois Vizinhos</option>
             <option value="Realeza">Realeza</option>
@@ -259,6 +287,107 @@
         <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–12:00 / 13:45–19:00 • 12x36: Turnos ímpares e pares • Clique no dia para adicionar/excluir pessoas</span>
         <strong id="statusPeriodoLabel">Dezembro 2026 ativo</strong>
       </div>
+    </div>
+
+    <!-- ESCALAR EM LOTE (12x36 ÍMPAR/PAR E 5x2 GRUPO 1/GRUPO 2) -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ Escalar em Lote no Mês (12x36 Ímpares/Pares e 5x2 Grupo 1 / Grupo 2)</span>
+      </div>
+      <div class="lote-grid">
+        <!-- Lote 12x36 -->
+        <form class="sub-box" onsubmit="escalar12x36EmLote(event)">
+          <div class="sub-box-title">
+            <span>🟣 Plantão 12x36 (Ímpares ou Pares)</span>
+          </div>
+          <div class="modal-grid-2">
+            <div>
+              <label>Técnico 12x36</label>
+              <select id="lote12Tecnico"></select>
+            </div>
+            <div>
+              <label>Dias do Mês</label>
+              <select id="lote12Paridade">
+                <option value="IMPAR">Todos os dias ÍMPARES</option>
+                <option value="PAR">Todos os dias PARES</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-grid-2">
+            <div>
+              <label>Turno / Descrição</label>
+              <input type="text" id="lote12Turno" value="12x36" required />
+            </div>
+            <div>
+              <label>Observação (Opcional)</label>
+              <input type="text" id="lote12Obs" placeholder="Ex: Escala mensal em lote" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sm">Aplicar 12x36 no Mês</button>
+        </form>
+
+        <!-- Lote 5x2 -->
+        <form class="sub-box" onsubmit="escalar5x2EmLote(event)">
+          <div class="sub-box-title">
+            <span>🔵🟢 Escala 5x2 (Equipe Grupo 1 ou Grupo 2)</span>
+          </div>
+          <div class="modal-grid-2">
+            <div>
+              <label>Equipe 5x2</label>
+              <select id="lote5x2Grupo">
+                <option value="5x2-G1">Grupo 1 (5x2-G1)</option>
+                <option value="5x2-G2">Grupo 2 (5x2-G2)</option>
+              </select>
+            </div>
+            <div>
+              <label>Turno Aplicado</label>
+              <select id="lote5x2Turno">
+                <option value="Turno A">Turno A (07:51–11:45 / 13:30–18:00)</option>
+                <option value="Turno B">Turno B (08:51–12:00 / 13:45–19:00)</option>
+              </select>
+            </div>
+          </div>
+          <label>Dias Selecionados da Semana no Mês</label>
+          <div class="dow-checks">
+            <label class="dow-check"><input type="checkbox" name="loteDow" value="1" checked /> Seg</label>
+            <label class="dow-check"><input type="checkbox" name="loteDow" value="2" checked /> Ter</label>
+            <label class="dow-check"><input type="checkbox" name="loteDow" value="3" checked /> Qua</label>
+            <label class="dow-check"><input type="checkbox" name="loteDow" value="4" checked /> Qui</label>
+            <label class="dow-check"><input type="checkbox" name="loteDow" value="5" checked /> Sex</label>
+            <label class="dow-check"><input type="checkbox" name="loteDow" value="6" /> Sáb</label>
+            <label class="dow-check"><input type="checkbox" name="loteDow" value="0" /> Dom</label>
+          </div>
+          <button type="submit" class="btn btn-sm">Preencher Equipe nos Dias Selecionados</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RELATÓRIO SEMANAL POR CIDADE -->
+    <div class="card">
+      <div class="card-title">
+        <span>📋 Relatório de Escalados e Horários da Semana (Por Cidade)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copiarRelatorioSemana()">Copiar Relatório</button>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div>
+          <label>Cidade do Relatório</label>
+          <select id="relatorioCidade" onchange="renderRelatorioSemana()">
+            <option value="TODAS">Todas as Cidades</option>
+            <option value="Ampére">Ampére</option>
+            <option value="Dois Vizinhos">Dois Vizinhos</option>
+            <option value="Realeza">Realeza</option>
+            <option value="Capanema">Capanema</option>
+            <option value="Capitão">Capitão</option>
+          </select>
+        </div>
+        <div>
+          <label>Semana do Mês</label>
+          <select id="relatorioSemana" onchange="renderRelatorioSemana()"></select>
+        </div>
+      </div>
+      <div id="relatorioSemanaSaida" class="report-box"></div>
     </div>
 
     <!-- Ajuste Pontual / Preenchimento por Data -->
@@ -639,6 +768,11 @@
     const ny = dt.getFullYear();
     const nm = String(dt.getMonth() + 1).padStart(2, "0");
     input.value = `${ny}-${nm}`;
+    onMesAlterado();
+  }
+
+  function onMesAlterado() {
+    popularSemanasDoMes();
     renderAll();
   }
 
@@ -743,20 +877,16 @@
     } else if (isDezembro) {
       diaEmBranco = true;
       mostrar12x36NoDia = false;
-      if (feriadoNac) {
-        headerBadge1 = `<div class="pill-feriado">${feriadoNac}</div>`;
-      } else {
-        headerBadge1 = `<div class="pill-blank">A DEFINIR</div>`;
-      }
+      headerBadge1 = feriadoNac
+        ? `<div class="pill-feriado">${feriadoNac}</div>`
+        : `<div class="pill-blank">A DEFINIR</div>`;
       status5x2 = "";
     } else {
       diaEmBranco = true;
       mostrar12x36NoDia = false;
-      if (feriadoNac) {
-        headerBadge1 = `<div class="pill-feriado">${feriadoNac}</div>`;
-      } else {
-        headerBadge1 = `<div class="pill-blank">A DEFINIR</div>`;
-      }
+      headerBadge1 = feriadoNac
+        ? `<div class="pill-feriado">${feriadoNac}</div>`
+        : `<div class="pill-blank">A DEFINIR</div>`;
       status5x2 = "";
     }
 
@@ -790,8 +920,8 @@
     const isMesSeguinte = (ym > "2026-12");
     document.getElementById("avisoMesEmBranco").style.display = isMesSeguinte ? "flex" : "none";
     document.getElementById("statusPeriodoLabel").textContent = isDezembro
-      ? `Dezembro 2026 • Apenas férias (demais escalas manuais)`
-      : `${tituloCap} • Preenchimento manual ou regra intercalada`;
+      ? `Dezembro 2026 • Apenas férias (demais escalas manuais ou em lote)`
+      : `${tituloCap} • Preenchimento manual, em lote ou regra intercalada`;
 
     const firstDay = new Date(year, month - 1, 1);
     const lastDay = new Date(year, month, 0);
@@ -824,7 +954,7 @@
       const temAjuste = Boolean(escalaOverrides[regra.iso] || regra.pessoasAdd.length || regra.pessoasRem.length);
       const classesDia = [
         "cal-cell",
-        hasOvClass = temAjuste ? "has-override" : "",
+        temAjuste ? "has-override" : "",
         regra.feriadoNac ? "feriado-nacional" : ""
       ].filter(Boolean).join(" ");
 
@@ -844,6 +974,230 @@
     }
 
     document.getElementById("calGrid").innerHTML = html;
+  }
+
+  /* Escalar em Lote 12x36 (Ímpares / Pares) */
+  function popularSelectsLote() {
+    const sel12 = document.getElementById("lote12Tecnico");
+    const atual = sel12.value;
+    const candidatos12 = equipeLista.filter(t => t.regime === "12x36");
+    const lista = candidatos12.length ? candidatos12 : equipeLista;
+    sel12.innerHTML = lista.map(t => `<option value="${t.nome}">${t.nome} (${t.cidade})</option>`).join("");
+    if (atual && lista.some(t => t.nome === atual)) sel12.value = atual;
+  }
+
+  function escalar12x36EmLote(e) {
+    e.preventDefault();
+    const ym = document.getElementById("selectMes").value || "2026-12";
+    const [year, month] = ym.split("-").map(Number);
+    const nome = document.getElementById("lote12Tecnico").value;
+    const paridadeAlvo = document.getElementById("lote12Paridade").value; // IMPAR | PAR
+    const turno = document.getElementById("lote12Turno").value.trim() || "12x36";
+    const obs = document.getElementById("lote12Obs").value.trim();
+    const tec = equipeLista.find(t => t.nome === nome);
+    const cidade = tec ? tec.cidade : "Ampére";
+
+    const lastDay = new Date(year, month, 0).getDate();
+    let count = 0;
+
+    for (let d = 1; d <= lastDay; d++) {
+      const isPar = d % 2 === 0;
+      if ((paridadeAlvo === "PAR" && isPar) || (paridadeAlvo === "IMPAR" && !isPar)) {
+        const iso = `${ym}-${String(d).padStart(2, "0")}`;
+        ensureDiaAjuste(iso);
+        pessoasDiaAjustes[iso].rem = pessoasDiaAjustes[iso].rem.filter(r => r.nome.toLowerCase() !== nome.toLowerCase());
+        pessoasDiaAjustes[iso].add = pessoasDiaAjustes[iso].add.filter(p => p.nome.toLowerCase() !== nome.toLowerCase());
+        pessoasDiaAjustes[iso].add.push({ nome, cidade, turno, obs });
+        count++;
+      }
+    }
+
+    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    renderAll();
+    alert(`${nome} escalado em ${count} dias (${paridadeAlvo === "IMPAR" ? "ímpares" : "pares"}) de ${ym}.`);
+  }
+
+  /* Escalar em Lote 5x2 (Grupo 1 ou Grupo 2 nos dias da semana selecionados) */
+  function escalar5x2EmLote(e) {
+    e.preventDefault();
+    const ym = document.getElementById("selectMes").value || "2026-12";
+    const [year, month] = ym.split("-").map(Number);
+    const grupo = document.getElementById("lote5x2Grupo").value; // 5x2-G1 | 5x2-G2
+    const turno = document.getElementById("lote5x2Turno").value;
+    const dowsSelecionados = Array.from(document.querySelectorAll('input[name="loteDow"]:checked')).map(cb => Number(cb.value));
+
+    if (!dowsSelecionados.length) {
+      alert("Selecione ao menos um dia da semana.");
+      return;
+    }
+
+    const membros = equipeLista.filter(t => t.regime === grupo);
+    if (!membros.length) {
+      alert("Nenhum técnico encontrado nesse grupo.");
+      return;
+    }
+
+    const lastDay = new Date(year, month, 0).getDate();
+    let diasPreenchidos = 0;
+
+    for (let d = 1; d <= lastDay; d++) {
+      const dt = new Date(year, month - 1, d);
+      if (dowsSelecionados.includes(dt.getDay())) {
+        const iso = toISO(dt);
+        ensureDiaAjuste(iso);
+        for (const m of membros) {
+          pessoasDiaAjustes[iso].rem = pessoasDiaAjustes[iso].rem.filter(r => r.nome.toLowerCase() !== m.nome.toLowerCase());
+          pessoasDiaAjustes[iso].add = pessoasDiaAjustes[iso].add.filter(p => p.nome.toLowerCase() !== m.nome.toLowerCase());
+          pessoasDiaAjustes[iso].add.push({
+            nome: m.nome,
+            cidade: m.cidade,
+            turno,
+            obs: grupo
+          });
+        }
+        diasPreenchidos++;
+      }
+    }
+
+    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    renderAll();
+    alert(`Equipe ${grupo} preenchida em ${diasPreenchidos} dia(s) de ${ym} (${turno}).`);
+  }
+
+  /* Relatório Semanal por Cidade e Horários */
+  function popularSemanasDoMes() {
+    const ym = document.getElementById("selectMes").value || "2026-12";
+    const [year, month] = ym.split("-").map(Number);
+    const lastDay = new Date(year, month, 0).getDate();
+    const sel = document.getElementById("relatorioSemana");
+    const prevVal = sel.value;
+
+    const semanas = [];
+    let inicio = 1;
+    let numSemana = 1;
+
+    while (inicio <= lastDay) {
+      const dtIni = new Date(year, month - 1, inicio);
+      const diasAteSab = 6 - dtIni.getDay();
+      const fim = Math.min(lastDay, inicio + diasAteSab);
+      const isoIni = `${ym}-${String(inicio).padStart(2, "0")}`;
+      const isoFim = `${ym}-${String(fim).padStart(2, "0")}`;
+      semanas.push({
+        valor: `${isoIni}_${isoFim}`,
+        texto: `Semana ${numSemana}: ${fmtBR(isoIni)} a ${fmtBR(isoFim)}`
+      });
+      inicio = fim + 1;
+      numSemana++;
+    }
+
+    sel.innerHTML = semanas.map(s => `<option value="${s.valor}">${s.texto}</option>`).join("");
+    if (prevVal && semanas.some(s => s.valor === prevVal)) {
+      sel.value = prevVal;
+    }
+  }
+
+  function getHorarioPorTurno(turnoStr, dow) {
+    const t = (turnoStr || "").toLowerCase();
+    if (t.includes("turno a")) return "07:51–11:45 / 13:30–18:00";
+    if (t.includes("turno b")) return "08:51–12:00 / 13:45–19:00";
+    if (t.includes("12x36")) return "Escala 12x36 (Plantão)";
+    if (dow === 6) return "08:51–12:00 / 13:45–19:00 (Sáb)";
+    return "Conforme escala / ajuste";
+  }
+
+  function montarTextoRelatorioSemana() {
+    const cidade = document.getElementById("relatorioCidade").value;
+    const semanaVal = document.getElementById("relatorioSemana").value;
+    if (!semanaVal) return "Nenhuma semana disponível.";
+
+    const [isoIni, isoFim] = semanaVal.split("_");
+    const dtIni = toDate(isoIni);
+    const dtFim = toDate(isoFim);
+    const nomesDow = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+    let linhas = [];
+    linhas.push(`RELATÓRIO SEMANAL DE ESCALA E HORÁRIOS`);
+    linhas.push(`Período: ${fmtBR(isoIni)} a ${fmtBR(isoFim)} | Cidade: ${cidade}`);
+    linhas.push(`Horários referência: Turno A (07:51–11:45 / 13:30–18:00) | Turno B (08:51–12:00 / 13:45–19:00) | 12x36`);
+    linhas.push(`------------------------------------------------------------`);
+
+    for (let d = new Date(dtIni); d <= dtFim; d.setDate(d.getDate() + 1)) {
+      const curr = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const regra = getRegraDia(curr);
+      const feriasDia = getFeriasDoDia(regra.iso).filter(f => cidade === "TODAS" || f.cidade === cidade);
+
+      const escaladosDia = [];
+
+      // Pessoas adicionadas manualmente ou em lote
+      regra.pessoasAdd
+        .filter(p => cidade === "TODAS" || p.cidade === cidade)
+        .forEach(p => {
+          escaladosDia.push(`• ${p.nome} (${p.cidade}) — ${p.turno} [${getHorarioPorTurno(p.turno, regra.dow)}]${p.obs ? " • " + p.obs : ""}`);
+        });
+
+      // Plantão 12x36 ativo no dia
+      equipeLista
+        .filter(t => t.regime === "12x36" && regra.ativos12x36.includes(t.nome))
+        .filter(t => cidade === "TODAS" || t.cidade === cidade)
+        .filter(t => !regra.pessoasAdd.some(p => p.nome.toLowerCase() === t.nome.toLowerCase()))
+        .forEach(t => {
+          const emFerias = feriasDia.some(f => f.nome === t.nome);
+          if (!emFerias) {
+            escaladosDia.push(`• ${t.nome} (${t.cidade}) — 12x36 ${regra.parity} [${getHorarioPorTurno("12x36", regra.dow)}]`);
+          }
+        });
+
+      // Regra 5x2 automática quando não está em branco
+      if (!regra.diaEmBranco && regra.status5x2 && regra.status5x2.includes("5x2:")) {
+        const g1IsTurnoA = regra.headerBadge1.includes("G1 • TURNO A") || regra.headerBadge2.includes("G1 • TURNO A");
+        const g1Turno = g1IsTurnoA ? "Turno A" : "Turno B";
+        const g2Turno = g1IsTurnoA ? "Turno B" : "Turno A";
+
+        equipeLista
+          .filter(t => t.regime === "5x2-G1" || t.regime === "5x2-G2")
+          .filter(t => cidade === "TODAS" || t.cidade === cidade)
+          .filter(t => !regra.pessoasRem.some(r => r.nome.toLowerCase() === t.nome.toLowerCase()))
+          .filter(t => !regra.pessoasAdd.some(p => p.nome.toLowerCase() === t.nome.toLowerCase()))
+          .forEach(t => {
+            const emFerias = feriasDia.some(f => f.nome === t.nome);
+            if (emFerias) return;
+            if (regra.dow === 0) return;
+            if (regra.dow === 6) {
+              const sabG2 = regra.headerBadge1.includes("G2 • TURNO B");
+              if (sabG2 && t.regime === "5x2-G2") {
+                escaladosDia.push(`• ${t.nome} (${t.cidade}) — 5x2 G2 Turno B [${getHorarioPorTurno("Turno B", 6)}]`);
+              } else if (!sabG2 && t.regime === "5x2-G1") {
+                escaladosDia.push(`• ${t.nome} (${t.cidade}) — 5x2 G1 Turno B [${getHorarioPorTurno("Turno B", 6)}]`);
+              }
+            } else {
+              const turnoTec = t.regime === "5x2-G1" ? g1Turno : g2Turno;
+              escaladosDia.push(`• ${t.nome} (${t.cidade}) — ${t.regime} ${turnoTec} [${getHorarioPorTurno(turnoTec, regra.dow)}]`);
+            }
+          });
+      }
+
+      linhas.push(`\n[${fmtBR(regra.iso)} — ${nomesDow[regra.dow]} (${regra.parity})]${regra.feriadoNac ? " ★ " + regra.feriadoNac : ""}`);
+      if (escaladosDia.length) {
+        linhas.push(...escaladosDia);
+      } else {
+        linhas.push(`• Sem escalados registrados / a definir`);
+      }
+      if (feriasDia.length) {
+        linhas.push(`  Férias: ${feriasDia.map(f => `${f.nome} (${f.cidade})`).join(", ")}`);
+      }
+    }
+
+    return linhas.join("\n");
+  }
+
+  function renderRelatorioSemana() {
+    document.getElementById("relatorioSemanaSaida").textContent = montarTextoRelatorioSemana();
+  }
+
+  function copiarRelatorioSemana() {
+    const texto = montarTextoRelatorioSemana();
+    navigator.clipboard.writeText(texto);
+    alert("Relatório semanal copiado!");
   }
 
   function limparCalendario() {
@@ -1220,13 +1574,16 @@
   }
 
   function renderAll() {
+    popularSelectsLote();
     renderCalendario();
+    renderRelatorioSemana();
     renderOverrides();
     renderEquipe();
     renderResumoGrupos();
     renderFerias();
   }
 
+  popularSemanasDoMes();
   renderAll();
 </script>
 </body>
