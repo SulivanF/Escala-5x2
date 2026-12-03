@@ -292,7 +292,7 @@
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="footer-note">
-        <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–12:00 / 13:45–19:00 • 12x36: 08:00–13:00 / 14:00–20:00 (Ímpar laranja / Par roxo)</span>
+        <span>Horários 5x2: Turno A (Seg–Sex) 07:51–11:45 / 13:30–18:00 • Turno B (Ter–Sáb) 08:51–11:45 / 13:30–19:00 • 12x36: 08:00–13:00 / 14:00–20:00 (Ímpar laranja / Par roxo)</span>
         <strong id="statusPeriodoLabel">Dezembro 2026 ativo</strong>
       </div>
     </div>
@@ -360,7 +360,7 @@
             <label>Turno Aplicado na Semana</label>
             <select id="lote5x2Turno">
               <option value="Turno A">Turno A (07:51–11:45 / 13:30–18:00)</option>
-              <option value="Turno B">Turno B (08:51–12:00 / 13:45–19:00)</option>
+              <option value="Turno B">Turno B (08:51–11:45 / 13:30–19:00)</option>
             </select>
           </div>
           <label>Lote Semanal (Sem Domingo)</label>
@@ -1211,8 +1211,8 @@
     const t = (turnoStr || "").toLowerCase();
     if (is12x36 || t.includes("12x36")) return "08:00–13:00 / 14:00–20:00 (12x36)";
     if (t.includes("turno a")) return "07:51–11:45 / 13:30–18:00";
-    if (t.includes("turno b")) return "08:51–12:00 / 13:45–19:00";
-    if (dow === 6) return "08:51–12:00 / 13:45–19:00 (Sáb)";
+    if (t.includes("turno b")) return "08:51–11:45 / 13:30–19:00";
+    if (dow === 6) return "08:51–11:45 / 13:30–19:00 (Sáb)";
     return "Conforme escala / ajuste";
   }
 
@@ -1257,7 +1257,7 @@
     let linhas = [];
     linhas.push(`RELATÓRIO ${intervalo.tipo} DE ESCALA E HORÁRIOS`);
     linhas.push(`Período: ${intervalo.labelPeriodo} | Cidade: ${cidade}`);
-    linhas.push(`Horários: Turno A (07:51–11:45 / 13:30–18:00) | Turno B (08:51–12:00 / 13:45–19:00) | 12x36 (08:00–13:00 / 14:00–20:00, incl. dom/feriados)`);
+    linhas.push(`Horários: Turno A (07:51–11:45 / 13:30–18:00) | Turno B (08:51–11:45 / 13:30–19:00) | 12x36 (08:00–13:00 / 14:00–20:00, incl. dom/feriados)`);
     linhas.push(`------------------------------------------------------------`);
 
     for (let d = new Date(intervalo.dtIni); d <= intervalo.dtFim; d.setDate(d.getDate() + 1)) {
