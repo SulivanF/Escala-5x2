@@ -165,6 +165,7 @@
     .badge-red { background: rgba(229, 9, 20, 0.22); color: #ff7b82; border: 1px solid rgba(229, 9, 20, 0.45); }
     .badge-green { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid rgba(22, 163, 74, 0.4); }
     .badge-purple { background: rgba(124, 58, 237, 0.22); color: #c4b5fd; border: 1px solid rgba(124, 58, 237, 0.45); }
+    .badge-blue { background: rgba(37, 99, 235, 0.22); color: #93c5fd; border: 1px solid rgba(37, 99, 235, 0.45); }
 
     .footer-note {
       font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between;
@@ -179,7 +180,7 @@
       background: var(--bg-card-2); border: 1px solid var(--border);
       border-radius: 8px; padding: 12px; margin-top: 12px;
       white-space: pre-wrap; font-family: Consolas, monospace; font-size: 0.8rem;
-      color: #e5e7eb; max-height: 420px; overflow-y: auto;
+      color: #e5e7eb; max-height: 440px; overflow-y: auto;
     }
 
     /* Modal de Pessoas no Dia */
@@ -403,7 +404,7 @@
     <!-- RELATÓRIO SEMANAL E MENSAL POR CIDADE -->
     <div class="card">
       <div class="card-title">
-        <span>📋 Relatório de Escalados e Horários (Semanal e Mensal por Cidade)</span>
+        <span>📋 Relatório de Escalados, Duplas e Usuários INMAP (Semanal e Mensal)</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copiarRelatorioPeriodo()">Copiar Relatório</button>
           <button type="button" class="btn btn-sm" onclick="exportarRelatorioPDF()">📄 Exportar PDF</button>
@@ -521,11 +522,29 @@
           </select>
         </div>
         <div>
-          <label>Dupla / Paridade / Observação</label>
-          <input type="text" id="tObs" placeholder="Ex: Dupla c/ Leonardo ou Plantão Ímpar" required />
+          <label>Dupla ou Solo</label>
+          <select id="tDuplaSelect" onchange="onDuplaSelectChange()">
+            <option value="Solo">Solo (Sem dupla)</option>
+          </select>
+        </div>
+        <div id="boxDuplaPersonalizada" style="display:none;">
+          <label>Nome da Dupla (Personalizado)</label>
+          <input type="text" id="tDuplaCustom" placeholder="Digite o nome da dupla" />
         </div>
         <div>
-          <button type="submit" class="btn" style="width:100%;">Salvar Técnico</button>
+          <label>Usuário INMAP (O.S.)</label>
+          <select id="tInmap">
+            <option value="SIM">Sim (Usuário INMAP)</option>
+            <option value="NAO">Não</option>
+          </select>
+        </div>
+        <div>
+          <label>Paridade / Observação</label>
+          <input type="text" id="tObs" placeholder="Ex: Plantão Ímpar" required />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn" style="flex:1; min-width:140px;">Salvar Técnico</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="cancelarEdicaoTecnico()">Limpar</button>
         </div>
       </form>
     </div>
@@ -542,8 +561,9 @@
               <th>Técnico</th>
               <th>Unidade</th>
               <th>Regime / Grupo</th>
-              <th>Dupla / Observação</th>
-              <th>Regra de Escala</th>
+              <th>Dupla / Solo</th>
+              <th>Usuário INMAP</th>
+              <th>Observação</th>
               <th>Ações</th>
             </tr>
           </thead>
@@ -695,30 +715,30 @@
 
 <script>
   const equipePadrao = [
-    { nome: "Valdenor", cidade: "Ampére", regime: "5x2-G1", obs: "Dupla c/ Leonardo" },
-    { nome: "Leonardo", cidade: "Ampére", regime: "5x2-G1", obs: "Dupla c/ Valdenor" },
-    { nome: "Samuel", cidade: "Dois Vizinhos", regime: "5x2-G1", obs: "Dupla c/ Edson" },
-    { nome: "Edson", cidade: "Dois Vizinhos", regime: "5x2-G1", obs: "Dupla c/ Samuel" },
-    { nome: "Alessandro", cidade: "Realeza", regime: "5x2-G1", obs: "Dupla c/ Kauan" },
-    { nome: "Kauan", cidade: "Realeza", regime: "5x2-G1", obs: "Dupla c/ Alessandro" },
-    { nome: "Rodrigo", cidade: "Capitão", regime: "5x2-G1", obs: "Solo" },
+    { nome: "Valdenor", cidade: "Ampére", regime: "5x2-G1", duplaCom: "Leonardo", inmap: "SIM", obs: "Dupla c/ Leonardo" },
+    { nome: "Leonardo", cidade: "Ampére", regime: "5x2-G1", duplaCom: "Valdenor", inmap: "NAO", obs: "Dupla c/ Valdenor" },
+    { nome: "Samuel", cidade: "Dois Vizinhos", regime: "5x2-G1", duplaCom: "Edson", inmap: "SIM", obs: "Dupla c/ Edson" },
+    { nome: "Edson", cidade: "Dois Vizinhos", regime: "5x2-G1", duplaCom: "Samuel", inmap: "NAO", obs: "Dupla c/ Samuel" },
+    { nome: "Alessandro", cidade: "Realeza", regime: "5x2-G1", duplaCom: "Kauan", inmap: "SIM", obs: "Dupla c/ Kauan" },
+    { nome: "Kauan", cidade: "Realeza", regime: "5x2-G1", duplaCom: "Alessandro", inmap: "NAO", obs: "Dupla c/ Alessandro" },
+    { nome: "Rodrigo", cidade: "Capitão", regime: "5x2-G1", duplaCom: "Solo", inmap: "SIM", obs: "Solo" },
 
-    { nome: "Ederson", cidade: "Ampére", regime: "5x2-G2", obs: "Dupla c/ Mateus" },
-    { nome: "Mateus", cidade: "Ampére", regime: "5x2-G2", obs: "Dupla c/ Ederson" },
-    { nome: "Guilherme", cidade: "Ampére", regime: "5x2-G2", obs: "Dupla c/ Wellinton" },
-    { nome: "Wellinton", cidade: "Ampére", regime: "5x2-G2", obs: "Dupla c/ Guilherme" },
-    { nome: "Cleverson", cidade: "Dois Vizinhos", regime: "5x2-G2", obs: "Dupla c/ Renan" },
-    { nome: "Renan", cidade: "Dois Vizinhos", regime: "5x2-G2", obs: "Dupla c/ Cleverson" },
-    { nome: "Serginho", cidade: "Realeza", regime: "5x2-G2", obs: "Solo" },
-    { nome: "Odair", cidade: "Capanema", regime: "5x2-G2", obs: "Solo" },
-    { nome: "Renan (Cap)", cidade: "Capitão", regime: "5x2-G2", obs: "Solo" },
+    { nome: "Ederson", cidade: "Ampére", regime: "5x2-G2", duplaCom: "Mateus", inmap: "SIM", obs: "Dupla c/ Mateus" },
+    { nome: "Mateus", cidade: "Ampére", regime: "5x2-G2", duplaCom: "Ederson", inmap: "NAO", obs: "Dupla c/ Ederson" },
+    { nome: "Guilherme", cidade: "Ampére", regime: "5x2-G2", duplaCom: "Wellinton", inmap: "SIM", obs: "Dupla c/ Wellinton" },
+    { nome: "Wellinton", cidade: "Ampére", regime: "5x2-G2", duplaCom: "Guilherme", inmap: "NAO", obs: "Dupla c/ Guilherme" },
+    { nome: "Cleverson", cidade: "Dois Vizinhos", regime: "5x2-G2", duplaCom: "Renan", inmap: "SIM", obs: "Dupla c/ Renan" },
+    { nome: "Renan", cidade: "Dois Vizinhos", regime: "5x2-G2", duplaCom: "Cleverson", inmap: "NAO", obs: "Dupla c/ Cleverson" },
+    { nome: "Serginho", cidade: "Realeza", regime: "5x2-G2", duplaCom: "Solo", inmap: "SIM", obs: "Solo" },
+    { nome: "Odair", cidade: "Capanema", regime: "5x2-G2", duplaCom: "Solo", inmap: "SIM", obs: "Solo" },
+    { nome: "Renan (Cap)", cidade: "Capitão", regime: "5x2-G2", duplaCom: "Solo", inmap: "SIM", obs: "Solo" },
 
-    { nome: "Bruno", cidade: "Ampére", regime: "12x36", obs: "Plantão Ímpar" },
-    { nome: "Marcio", cidade: "Dois Vizinhos", regime: "12x36", obs: "Plantão Ímpar" },
-    { nome: "Vinicios", cidade: "Capanema", regime: "12x36", obs: "Plantão Ímpar" },
-    { nome: "Marcos", cidade: "Ampére", regime: "12x36", obs: "Plantão Par" },
-    { nome: "Lucas", cidade: "Dois Vizinhos", regime: "12x36", obs: "Plantão Par" },
-    { nome: "Victor", cidade: "Capanema", regime: "12x36", obs: "Plantão Par" }
+    { nome: "Bruno", cidade: "Ampére", regime: "12x36", duplaCom: "Solo", inmap: "SIM", obs: "Plantão Ímpar" },
+    { nome: "Marcio", cidade: "Dois Vizinhos", regime: "12x36", duplaCom: "Solo", inmap: "SIM", obs: "Plantão Ímpar" },
+    { nome: "Vinicios", cidade: "Capanema", regime: "12x36", duplaCom: "Solo", inmap: "SIM", obs: "Plantão Ímpar" },
+    { nome: "Marcos", cidade: "Ampére", regime: "12x36", duplaCom: "Solo", inmap: "SIM", obs: "Plantão Par" },
+    { nome: "Lucas", cidade: "Dois Vizinhos", regime: "12x36", duplaCom: "Solo", inmap: "SIM", obs: "Plantão Par" },
+    { nome: "Victor", cidade: "Capanema", regime: "12x36", duplaCom: "Solo", inmap: "SIM", obs: "Plantão Par" }
   ];
 
   const gruposInfoPadrao = {
@@ -763,7 +783,23 @@
     return feriadosNacionaisMesDia[mmdd] || null;
   }
 
-  let equipeLista = JSON.parse(localStorage.getItem("ampere_equipe_v2")) || JSON.parse(JSON.stringify(equipePadrao));
+  function normalizarEquipe(lista) {
+    return (lista || []).map(t => {
+      const rawInmap = t.inmap !== undefined ? t.inmap : t.inamp;
+      return {
+        nome: t.nome || "",
+        cidade: t.cidade || "Ampére",
+        regime: t.regime || "5x2-G1",
+        duplaCom: t.duplaCom !== undefined && String(t.duplaCom).trim() !== "" ? t.duplaCom.trim() : "Solo",
+        inmap: rawInmap === "NAO" ? "NAO" : "SIM",
+        obs: t.obs || ""
+      };
+    });
+  }
+
+  let equipeLista = normalizarEquipe(
+    JSON.parse(localStorage.getItem("ampere_equipe_v2")) || equipePadrao
+  );
   let gruposInfo = JSON.parse(localStorage.getItem("ampere_grupos_info_v2")) || { ...gruposInfoPadrao };
   let feriasLista = JSON.parse(localStorage.getItem("ampere_ferias_cal_v1")) || feriasPadrao;
   let escalaOverrides = JSON.parse(localStorage.getItem("ampere_escala_overrides_v2")) || {};
@@ -782,6 +818,20 @@
   function fmtBR(iso) {
     const [y, m, d] = iso.split("-");
     return `${d}/${m}/${y}`;
+  }
+
+  function getInfoTecnico(nome) {
+    const t = equipeLista.find(item => item.nome.toLowerCase() === (nome || "").toLowerCase());
+    if (!t) {
+      return { duplaTexto: "Dupla: não informada", inmapTexto: "INMAP: não informado", isInmap: false };
+    }
+    const duplaVal = (t.duplaCom || "").trim();
+    const duplaTexto = !duplaVal || duplaVal.toLowerCase() === "solo"
+      ? "Solo"
+      : `Dupla c/ ${duplaVal}`;
+    const isInmap = t.inmap === "SIM";
+    const inmapTexto = isInmap ? "INMAP: SIM" : "INMAP: NÃO";
+    return { duplaTexto, inmapTexto, isInmap };
   }
 
   function stepMonth(delta) {
@@ -847,7 +897,7 @@
     let g2Linha = "";
     let status5x2 = "";
     let mostrar12x36NoDia = false;
-    let diaEmBranco = isDezembro;
+    let diaEmBranco = false;
 
     const g1AtivosStr = getNomesCidadeGrupoFiltrado("5x2-G1", removidosNomes, unidade);
     const g2AtivosStr = getNomesCidadeGrupoFiltrado("5x2-G2", removidosNomes, unidade);
@@ -904,11 +954,19 @@
         }
       }
     } else if (isDezembro) {
-      diaEmBranco = true;
-      mostrar12x36NoDia = false;
-      headerBadge1 = feriadoNac
-        ? `<div class="pill-feriado">${feriadoNac}</div>`
-        : `<div class="pill-blank">A DEFINIR</div>`;
+      diaEmBranco = false;
+      mostrar12x36NoDia = true;
+      const g1IsTurnoA = isG1TurnoAContinuo(dateObj);
+      if (dow === 0) {
+        headerBadge1 = `<div class="pill-folga">SEM TRABALHO (DOM)</div>`;
+      } else if (dow === 6) {
+        g1IsTurnoA ? applySabadoG2B() : applySabadoG1B();
+      } else if (feriadoNac) {
+        headerBadge1 = `<div class="pill-feriado">${feriadoNac}</div>`;
+        g1IsTurnoA ? applyG1A_G2B() : applyG2A_G1B();
+      } else {
+        g1IsTurnoA ? applyG1A_G2B() : applyG2A_G1B();
+      }
     } else {
       diaEmBranco = true;
       mostrar12x36NoDia = false;
@@ -1253,11 +1311,22 @@
     if (!intervalo) return "Nenhum período disponível.";
 
     const nomesDow = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+    const equipeFiltrada = equipeLista.filter(t => cidade === "TODAS" || t.cidade === cidade);
+    const resumoDuplasInmap = equipeFiltrada.map(t => {
+      const info = getInfoTecnico(t.nome);
+      return `  * ${t.nome} (${t.cidade}) — ${info.duplaTexto} | ${info.inmapTexto}`;
+    });
 
     let linhas = [];
-    linhas.push(`RELATÓRIO ${intervalo.tipo} DE ESCALA E HORÁRIOS`);
+    linhas.push(`RELATÓRIO ${intervalo.tipo} DE ESCALA, DUPLAS E DIRECIONAMENTO INMAP`);
     linhas.push(`Período: ${intervalo.labelPeriodo} | Cidade: ${cidade}`);
     linhas.push(`Horários: Turno A (07:51–11:45 / 13:30–18:00) | Turno B (08:51–11:45 / 13:30–19:00) | 12x36 (08:00–13:00 / 14:00–20:00, incl. dom/feriados)`);
+    linhas.push(`RELAÇÃO DE DUPLAS E USUÁRIOS INMAP (O.S.):`);
+    if (resumoDuplasInmap.length) {
+      linhas.push(...resumoDuplasInmap);
+    } else {
+      linhas.push(`  * Nenhum técnico cadastrado para a cidade selecionada.`);
+    }
     linhas.push(`------------------------------------------------------------`);
 
     for (let d = new Date(intervalo.dtIni); d <= intervalo.dtFim; d.setDate(d.getDate() + 1)) {
@@ -1275,7 +1344,9 @@
           const tec = equipeLista.find(t => t.nome.toLowerCase() === p.nome.toLowerCase());
           const eh12x36 = (tec && tec.regime === "12x36") || (p.turno && p.turno.toLowerCase().includes("12x36"));
           const rotuloTurno = eh12x36 ? `12x36 ${regra.parity}` : p.turno;
-          escaladosDia.push(`• ${p.nome} (${p.cidade}) — ${rotuloTurno} [${getHorarioPorTurno(p.turno, regra.dow, eh12x36)}]${p.obs ? " • " + p.obs : ""}`);
+          const horario = getHorarioPorTurno(p.turno, regra.dow, eh12x36);
+          const info = getInfoTecnico(p.nome);
+          escaladosDia.push(`• ${p.nome} (${p.cidade}) [${horario}] — ${rotuloTurno} | ${info.duplaTexto} | ${info.inmapTexto}${p.obs ? " • " + p.obs : ""}`);
           adicionadosNoDia.add(p.nome.toLowerCase());
         });
 
@@ -1287,7 +1358,9 @@
         .forEach(t => {
           const emFerias = feriasDia.some(f => f.nome === t.nome);
           if (!emFerias) {
-            escaladosDia.push(`• ${t.nome} (${t.cidade}) — 12x36 ${regra.parity} [${getHorarioPorTurno("12x36", regra.dow, true)}]`);
+            const horario = getHorarioPorTurno("12x36", regra.dow, true);
+            const info = getInfoTecnico(t.nome);
+            escaladosDia.push(`• ${t.nome} (${t.cidade}) [${horario}] — 12x36 ${regra.parity} | ${info.duplaTexto} | ${info.inmapTexto}`);
             adicionadosNoDia.add(t.nome.toLowerCase());
           }
         });
@@ -1306,17 +1379,21 @@
           .forEach(t => {
             const emFerias = feriasDia.some(f => f.nome === t.nome);
             if (emFerias) return;
+            const info = getInfoTecnico(t.nome);
             if (regra.dow === 6) {
               const sabG2 = regra.headerBadge1.includes("G2 • TURNO B");
               if (sabG2 && t.regime === "5x2-G2") {
-                escaladosDia.push(`• ${t.nome} (${t.cidade}) — G2 Turno B [${getHorarioPorTurno("Turno B", 6, false)}]`);
+                const horario = getHorarioPorTurno("Turno B", 6, false);
+                escaladosDia.push(`• ${t.nome} (${t.cidade}) [${horario}] — G2 Turno B | ${info.duplaTexto} | ${info.inmapTexto}`);
               } else if (!sabG2 && t.regime === "5x2-G1") {
-                escaladosDia.push(`• ${t.nome} (${t.cidade}) — G1 Turno B [${getHorarioPorTurno("Turno B", 6, false)}]`);
+                const horario = getHorarioPorTurno("Turno B", 6, false);
+                escaladosDia.push(`• ${t.nome} (${t.cidade}) [${horario}] — G1 Turno B | ${info.duplaTexto} | ${info.inmapTexto}`);
               }
             } else {
               const turnoTec = t.regime === "5x2-G1" ? g1Turno : g2Turno;
               const grupoCurto = t.regime === "5x2-G1" ? "G1" : "G2";
-              escaladosDia.push(`• ${t.nome} (${t.cidade}) — ${grupoCurto} ${turnoTec} [${getHorarioPorTurno(turnoTec, regra.dow, false)}]`);
+              const horario = getHorarioPorTurno(turnoTec, regra.dow, false);
+              escaladosDia.push(`• ${t.nome} (${t.cidade}) [${horario}] — ${grupoCurto} ${turnoTec} | ${info.duplaTexto} | ${info.inmapTexto}`);
             }
           });
       }
@@ -1609,13 +1686,79 @@
     </tr>`).join("");
   }
 
+  function popularSelectDuplaEquipe(valorAtual = "Solo", nomeEditado = "") {
+    const sel = document.getElementById("tDuplaSelect");
+    const customInput = document.getElementById("tDuplaCustom");
+    const boxCustom = document.getElementById("boxDuplaPersonalizada");
+
+    const outrosTecnicos = equipeLista
+      .map(t => t.nome)
+      .filter(n => n && n.toLowerCase() !== (nomeEditado || "").toLowerCase());
+
+    const opcoes = [
+      `<option value="Solo">Solo (Sem dupla)</option>`,
+      ...outrosTecnicos.map(n => `<option value="${n}">${n}</option>`),
+      `<option value="__CUSTOM__">Outro nome (digitar)...</option>`
+    ];
+    sel.innerHTML = opcoes.join("");
+
+    const limpo = (valorAtual || "Solo").trim();
+    if (!limpo || limpo.toLowerCase() === "solo") {
+      sel.value = "Solo";
+      boxCustom.style.display = "none";
+      customInput.value = "";
+    } else if (outrosTecnicos.some(n => n.toLowerCase() === limpo.toLowerCase())) {
+      const match = outrosTecnicos.find(n => n.toLowerCase() === limpo.toLowerCase());
+      sel.value = match;
+      boxCustom.style.display = "none";
+      customInput.value = "";
+    } else {
+      sel.value = "__CUSTOM__";
+      boxCustom.style.display = "block";
+      customInput.value = limpo;
+    }
+  }
+
+  function onDuplaSelectChange() {
+    const sel = document.getElementById("tDuplaSelect");
+    const boxCustom = document.getElementById("boxDuplaPersonalizada");
+    const customInput = document.getElementById("tDuplaCustom");
+    if (sel.value === "__CUSTOM__") {
+      boxCustom.style.display = "block";
+      customInput.focus();
+    } else {
+      boxCustom.style.display = "none";
+      customInput.value = "";
+    }
+  }
+
+  function obterValorDuplaFormulario() {
+    const selVal = document.getElementById("tDuplaSelect").value;
+    if (selVal === "Solo") return "Solo";
+    if (selVal === "__CUSTOM__") {
+      const txt = document.getElementById("tDuplaCustom").value.trim();
+      return txt || "Solo";
+    }
+    return selVal || "Solo";
+  }
+
+  function cancelarEdicaoTecnico() {
+    document.getElementById("formTecnico").reset();
+    document.getElementById("tecIdx").value = "-1";
+    document.getElementById("tInmap").value = "SIM";
+    popularSelectDuplaEquipe("Solo", "");
+  }
+
   function salvarTecnico(e) {
     e.preventDefault();
     const idx = Number(document.getElementById("tecIdx").value);
+    const duplaFinal = obterValorDuplaFormulario();
     const item = {
       nome: document.getElementById("tNome").value.trim(),
       cidade: document.getElementById("tCidade").value,
       regime: document.getElementById("tRegime").value,
+      duplaCom: duplaFinal,
+      inmap: document.getElementById("tInmap").value === "NAO" ? "NAO" : "SIM",
       obs: document.getElementById("tObs").value.trim()
     };
     if (idx >= 0) {
@@ -1625,7 +1768,7 @@
       equipeLista.push(item);
     }
     localStorage.setItem("ampere_equipe_v2", JSON.stringify(equipeLista));
-    document.getElementById("formTecnico").reset();
+    cancelarEdicaoTecnico();
     renderAll();
   }
 
@@ -1635,8 +1778,17 @@
     document.getElementById("tNome").value = t.nome;
     document.getElementById("tCidade").value = t.cidade;
     document.getElementById("tRegime").value = t.regime;
+    popularSelectDuplaEquipe(t.duplaCom || "Solo", t.nome);
+    document.getElementById("tInmap").value = t.inmap === "NAO" ? "NAO" : "SIM";
     document.getElementById("tObs").value = t.obs;
     document.getElementById("formTecnico").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function alternarInmapRapido(idx) {
+    if (!equipeLista[idx]) return;
+    equipeLista[idx].inmap = equipeLista[idx].inmap === "SIM" ? "NAO" : "SIM";
+    localStorage.setItem("ampere_equipe_v2", JSON.stringify(equipeLista));
+    renderAll();
   }
 
   function excluirTecnico(idx) {
@@ -1648,10 +1800,11 @@
 
   function restaurarEquipePadrao() {
     if (!confirm("Restaurar a lista original dos 22 técnicos e grupos?")) return;
-    equipeLista = JSON.parse(JSON.stringify(equipePadrao));
+    equipeLista = normalizarEquipe(JSON.parse(JSON.stringify(equipePadrao)));
     gruposInfo = { ...gruposInfoPadrao };
     localStorage.setItem("ampere_equipe_v2", JSON.stringify(equipeLista));
     localStorage.setItem("ampere_grupos_info_v2", JSON.stringify(gruposInfo));
+    cancelarEdicaoTecnico();
     renderAll();
   }
 
@@ -1674,6 +1827,13 @@
     document.getElementById("contador5x2").textContent = total5x2;
     document.getElementById("contador12x36").textContent = total12x36;
 
+    const idxEmEdicao = Number(document.getElementById("tecIdx").value);
+    const nomeEditando = idxEmEdicao >= 0 && equipeLista[idxEmEdicao] ? equipeLista[idxEmEdicao].nome : "";
+    const duplaAtual = document.getElementById("tDuplaSelect").value === "__CUSTOM__"
+      ? document.getElementById("tDuplaCustom").value
+      : document.getElementById("tDuplaSelect").value;
+    popularSelectDuplaEquipe(duplaAtual || "Solo", nomeEditando);
+
     document.getElementById("g1Sub").value = gruposInfo.g1Sub;
     document.getElementById("g2Sub").value = gruposInfo.g2Sub;
     document.getElementById("g12Sub").value = gruposInfo.g12Sub;
@@ -1683,15 +1843,19 @@
       const badge = t.regime === "12x36"
         ? `<span class="badge badge-purple">${t.regime}</span>`
         : `<span class="badge badge-green">${t.regime}</span>`;
-      const regra = t.regime === "12x36"
-        ? `Plantão 12x36 (${t.obs})`
-        : `Revezamento 5x2 Turno A / Turno B`;
+      const inmapBadge = t.inmap === "NAO"
+        ? `<button type="button" class="badge badge-red" style="cursor:pointer;" onclick="alternarInmapRapido(${idx})" title="Clique para alternar INMAP">INMAP: NÃO</button>`
+        : `<button type="button" class="badge badge-blue" style="cursor:pointer;" onclick="alternarInmapRapido(${idx})" title="Clique para alternar INMAP">INMAP: SIM</button>`;
+      const duplaLabel = (!t.duplaCom || t.duplaCom.toLowerCase() === "solo")
+        ? "Solo"
+        : `Dupla c/ ${t.duplaCom}`;
       return `<tr>
         <td><strong>${t.nome}</strong></td>
         <td>${t.cidade}</td>
         <td>${badge}</td>
+        <td>${duplaLabel}</td>
+        <td>${inmapBadge}</td>
         <td>${t.obs}</td>
-        <td>${regra}</td>
         <td>
           <button type="button" class="btn btn-secondary btn-sm" onclick="editarTecnico(${idx})">Editar</button>
           <button type="button" class="btn btn-sm" onclick="excluirTecnico(${idx})">Excluir</button>
@@ -1798,6 +1962,7 @@
     renderFerias();
   }
 
+  popularSelectDuplaEquipe("Solo", "");
   popularSemanasDoMes();
   renderAll();
 </script>
