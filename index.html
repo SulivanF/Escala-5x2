@@ -282,8 +282,11 @@
     </div>
 
     <div id="avisoMesEmBranco" class="info-banner" style="display:none;">
-      <span>ℹ️ <strong>Mês seguinte em branco:</strong> Use o formulário <em>Editar Datas / Lançar Nova Escala por Data</em> abaixo ou clique no botão ao lado para preencher o mês com a mesma regra intercalando as equipes (domingo sem operação).</span>
-      <button type="button" class="btn btn-sm" onclick="preencherMesAutomatico()">Preencher Mês Intercalando Equipes</button>
+      <span id="textoBannerMes">ℹ️ <strong>Mês em branco:</strong> Use os botões abaixo ou o formulário <em>Editar Datas</em> para preencher o calendário.</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btnPreencherRelatorioDez" class="btn btn-sm" style="display:none;" onclick="restaurarRelatorioDezembro()">Preencher Dezembro (Relatório)</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="preencherMesAutomatico()">Preencher Mês Intercalando Equipes</button>
+      </div>
     </div>
 
     <div class="card" style="padding:10px;">
@@ -760,6 +763,60 @@
     { nome: "Mateus", cidade: "Ampére", inicio: "2027-03-10", fim: "2027-03-30" }
   ];
 
+  // Regras exatas extraídas do Relatório MENSAL - TODAS (01/12/2026 a 31/12/2026)
+  const relatorioDezembroOverrides = {
+    "2026-12-01": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G1) / Lote Ter-Sáb (G2)" },
+    "2026-12-02": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G1) / Lote Ter-Sáb (G2)" },
+    "2026-12-03": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G1) / Lote Ter-Sáb (G2)" },
+    "2026-12-04": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G1) / Lote Ter-Sáb (G2)" },
+    "2026-12-05": { tipo: "SABADO_G2B", incluir12x36: "SIM", obs: "Lote Ter-Sáb (G2)" },
+    "2026-12-06": { tipo: "FOLGA_GERAL", incluir12x36: "SIM", obs: "Domingo — Apenas 12x36 Par" },
+    "2026-12-07": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G2) / Lote Ter-Sáb (G1)" },
+    "2026-12-08": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G2) / Lote Ter-Sáb (G1)" },
+    "2026-12-09": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G2) / Lote Ter-Sáb (G1)" },
+    "2026-12-10": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G2) / Lote Ter-Sáb (G1)" },
+    "2026-12-11": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G2) / Lote Ter-Sáb (G1)" },
+    "2026-12-12": { tipo: "SABADO_G1B", incluir12x36: "SIM", obs: "Lote Ter-Sáb (G1)" },
+    "2026-12-13": { tipo: "FOLGA_GERAL", incluir12x36: "SIM", obs: "Domingo — Apenas 12x36 Ímpar" },
+    "2026-12-14": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G1)" },
+    "2026-12-15": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G1) / Lote Ter-Sáb (G2)" },
+    "2026-12-16": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G1) / Lote Ter-Sáb (G2)" },
+    "2026-12-17": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Início férias Alessandro (Realeza)" },
+    "2026-12-18": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Férias: Alessandro (Realeza)" },
+    "2026-12-19": { tipo: "SABADO_G2B", incluir12x36: "SIM", obs: "Férias: Alessandro (Realeza)" },
+    "2026-12-20": { tipo: "FOLGA_GERAL", incluir12x36: "SIM", obs: "Domingo — Apenas 12x36 Par • Férias: Alessandro" },
+    "2026-12-21": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G2) • Férias: Alessandro, Valdenor, Marcio" },
+    "2026-12-22": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-23": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-24": { tipo: "G2A_G1B", incluir12x36: "SIM", obs: "Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-25": { tipo: "FERIADO", incluir12x36: "SIM", obs: "FERIADO NACIONAL NATAL • Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-26": { tipo: "SABADO_G1B", incluir12x36: "SIM", obs: "Lote Ter-Sáb (G1) • Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-27": { tipo: "FOLGA_GERAL", incluir12x36: "SIM", obs: "Domingo — Apenas 12x36 Ímpar • Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-28": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Lote Seg-Sex (G1) • Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-29": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-30": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Férias: Alessandro, Valdenor, Marcio, Vinicios" },
+    "2026-12-31": { tipo: "G1A_G2B", incluir12x36: "SIM", obs: "Férias: Alessandro, Valdenor, Marcio, Vinicios" }
+  };
+
+  // Exclusões pontuais de quem não consta escalado no relatório de dezembro (ex.: férias)
+  const relatorioDezembroPessoasDia = {
+    "2026-12-17": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }] },
+    "2026-12-18": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }] },
+    "2026-12-19": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }] },
+    "2026-12-20": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }] },
+    "2026-12-21": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }] },
+    "2026-12-22": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-23": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-24": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-25": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-26": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-27": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-28": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-29": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-30": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] },
+    "2026-12-31": { add: [], rem: [{ nome: "Alessandro", motivo: "Férias" }, { nome: "Valdenor", motivo: "Férias" }, { nome: "Marcio", motivo: "Férias" }, { nome: "Vinicios", motivo: "Férias" }] }
+  };
+
   const feriadosFixos = {
     "2026-12-25": "FERIADO NACIONAL — NATAL",
     "2027-01-01": "FERIADO NACIONAL — ANO NOVO"
@@ -802,8 +859,15 @@
   );
   let gruposInfo = JSON.parse(localStorage.getItem("ampere_grupos_info_v2")) || { ...gruposInfoPadrao };
   let feriasLista = JSON.parse(localStorage.getItem("ampere_ferias_cal_v1")) || feriasPadrao;
-  let escalaOverrides = JSON.parse(localStorage.getItem("ampere_escala_overrides_v2")) || {};
-  let pessoasDiaAjustes = JSON.parse(localStorage.getItem("ampere_pessoas_dia_v1")) || {};
+  let escalaOverrides = JSON.parse(localStorage.getItem("ampere_escala_overrides_v3")) || { ...relatorioDezembroOverrides };
+  let pessoasDiaAjustes = JSON.parse(localStorage.getItem("ampere_pessoas_dia_v2")) || JSON.parse(JSON.stringify(relatorioDezembroPessoasDia));
+  let mesesLimpos = JSON.parse(localStorage.getItem("ampere_meses_limpos_v1")) || {};
+
+  function persistirEstadoCalendario() {
+    localStorage.setItem("ampere_escala_overrides_v3", JSON.stringify(escalaOverrides));
+    localStorage.setItem("ampere_pessoas_dia_v2", JSON.stringify(pessoasDiaAjustes));
+    localStorage.setItem("ampere_meses_limpos_v1", JSON.stringify(mesesLimpos));
+  }
 
   function toDate(iso) {
     const [y, m, d] = iso.split("-").map(Number);
@@ -888,8 +952,9 @@
     const ajustesPessoas = getPessoasAjusteDia(iso);
     const removidosNomes = ajustesPessoas.rem.map(r => r.nome.toLowerCase());
     const feriadoNac = getFeriadoNacional(iso);
+    const mesFoiLimpo = Boolean(mesesLimpos[ym]);
 
-    const isDezembro = (ym === "2026-12");
+    const isDezembro = (ym === "2026-12" && !mesFoiLimpo);
 
     let headerBadge1 = "";
     let headerBadge2 = "";
@@ -1001,11 +1066,19 @@
     const tituloCap = nomeMesFormatado.charAt(0).toUpperCase() + nomeMesFormatado.slice(1);
     document.getElementById("tituloMesAno").textContent = tituloCap;
 
-    const isDezembro = (ym === "2026-12");
-    const isMesSeguinte = (ym > "2026-12");
-    document.getElementById("avisoMesEmBranco").style.display = isMesSeguinte ? "flex" : "none";
-    document.getElementById("statusPeriodoLabel").textContent = isDezembro
-      ? `Dezembro 2026 • 12x36: 08:00–13:00 / 14:00–20:00 • Ímpar (laranja) / Par (roxo)`
+    const mesFoiLimpo = Boolean(mesesLimpos[ym]);
+    const temAlgumDadoNoMes = Object.keys(escalaOverrides).some(k => k.startsWith(ym)) ||
+      Object.keys(pessoasDiaAjustes).some(k => k.startsWith(ym));
+    const mostrarBanner = (ym === "2026-12" && mesFoiLimpo && !temAlgumDadoNoMes) || (ym > "2026-12");
+
+    document.getElementById("avisoMesEmBranco").style.display = mostrarBanner ? "flex" : "none";
+    document.getElementById("btnPreencherRelatorioDez").style.display = (ym === "2026-12") ? "inline-block" : "none";
+    document.getElementById("textoBannerMes").innerHTML = (ym === "2026-12")
+      ? `ℹ️ <strong>Dezembro 2026 limpo:</strong> Clique em <em>Preencher Dezembro (Relatório)</em> para carregar o PDF enviado ou preencha manualmente pelos dias/lotes.`
+      : `ℹ️ <strong>Mês em branco:</strong> Use o formulário <em>Editar Datas</em> abaixo ou clique para preencher o mês intercalando as equipes (domingo sem operação).`;
+
+    document.getElementById("statusPeriodoLabel").textContent = (ym === "2026-12" && !mesFoiLimpo)
+      ? `Dezembro 2026 (Relatório) • 12x36: 08:00–13:00 / 14:00–20:00 • Ímpar (laranja) / Par (roxo)`
       : `${tituloCap} • 12x36: 08:00–13:00 / 14:00–20:00 • Ímpar (laranja) / Par (roxo)`;
 
     const firstDay = new Date(year, month - 1, 1);
@@ -1063,7 +1136,7 @@
       const temAjuste = Boolean(escalaOverrides[regra.iso] || regra.pessoasAdd.length || regra.pessoasRem.length);
       const classesDia = [
         "cal-cell",
-        temAjuste ? "has-override" : "",
+        temAjuste && ym !== "2026-12" ? "has-override" : "",
         regra.feriadoNac ? "feriado-nacional" : ""
       ].filter(Boolean).join(" ");
 
@@ -1089,6 +1162,18 @@
     }
 
     document.getElementById("calGrid").innerHTML = html;
+  }
+
+  function restaurarRelatorioDezembro() {
+    delete mesesLimpos["2026-12"];
+    Object.entries(relatorioDezembroOverrides).forEach(([iso, cfg]) => {
+      escalaOverrides[iso] = { ...cfg };
+    });
+    Object.entries(relatorioDezembroPessoasDia).forEach(([iso, adj]) => {
+      pessoasDiaAjustes[iso] = JSON.parse(JSON.stringify(adj));
+    });
+    persistirEstadoCalendario();
+    renderAll();
   }
 
   function aplicarPreset5x2(tipoPreset) {
@@ -1130,6 +1215,7 @@
     const cidade = tec ? tec.cidade : "Ampére";
     const intervalo = getIntervaloSemanaSelecionada("lote12Semana");
 
+    delete mesesLimpos[ym];
     const lastDay = new Date(year, month, 0).getDate();
     let count = 0;
 
@@ -1148,7 +1234,7 @@
       }
     }
 
-    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    persistirEstadoCalendario();
     renderAll();
     const escopoMsg = intervalo ? `na semana (${intervalo.texto})` : `em ${ym}`;
     alert(`${nome} escalado em ${count} dia(s) (${paridadeAlvo === "IMPAR" ? "ímpares — laranja" : "pares — roxo"}) ${escopoMsg}.`);
@@ -1181,6 +1267,7 @@
     const ehTerSab = dowsSelecionados.length === 5 && [2, 3, 4, 5, 6].every(d => dowsSelecionados.includes(d));
     const loteRotulo = ehSegSex ? "Lote Seg–Sex" : (ehTerSab ? "Lote Ter–Sáb" : "Lote Semanal");
 
+    delete mesesLimpos[ym];
     const lastDay = new Date(year, month, 0).getDate();
     let diasPreenchidos = 0;
 
@@ -1205,7 +1292,7 @@
       }
     }
 
-    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    persistirEstadoCalendario();
     renderAll();
     const escopoMsg = intervalo ? `na semana (${intervalo.texto})` : `em ${ym}`;
     alert(`${loteRotulo} (${grupo}) preenchido em ${diasPreenchidos} dia(s) ${escopoMsg} (${turno}).`);
@@ -1337,7 +1424,6 @@
       const escaladosDia = [];
       const adicionadosNoDia = new Set();
 
-      // 1) Adições pontuais / em lote no dia (inclui 12x36 em qualquer dia, inclusive domingos e feriados)
       regra.pessoasAdd
         .filter(p => cidade === "TODAS" || p.cidade === cidade)
         .forEach(p => {
@@ -1350,7 +1436,6 @@
           adicionadosNoDia.add(p.nome.toLowerCase());
         });
 
-      // 2) Técnicos 12x36 ativos pela regra do dia (inclui domingos e feriados quando ativos)
       equipeLista
         .filter(t => t.regime === "12x36" && regra.ativos12x36.includes(t.nome))
         .filter(t => cidade === "TODAS" || t.cidade === cidade)
@@ -1365,7 +1450,6 @@
           }
         });
 
-      // 3) Equipes 5x2 (não operam aos domingos)
       if (regra.dow !== 0 && !regra.diaEmBranco && regra.status5x2) {
         const g1IsTurnoA = regra.headerBadge1.includes("G1 • TURNO A") || regra.headerBadge2.includes("G1 • TURNO A");
         const g1Turno = g1IsTurnoA ? "Turno A" : "Turno B";
@@ -1500,15 +1584,15 @@
 
   function limparCalendario() {
     const ym = document.getElementById("selectMes").value || "2026-12";
-    if (!confirm(`Limpar todas as alterações de escala e pessoas do calendário em ${ym}?`)) return;
+    if (!confirm(`Limpar todo o calendário de ${ym}?`)) return;
     Object.keys(escalaOverrides).forEach(k => {
       if (k.startsWith(ym)) delete escalaOverrides[k];
     });
     Object.keys(pessoasDiaAjustes).forEach(k => {
       if (k.startsWith(ym)) delete pessoasDiaAjustes[k];
     });
-    localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
-    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    mesesLimpos[ym] = true;
+    persistirEstadoCalendario();
     renderAll();
   }
 
@@ -1586,12 +1670,13 @@
     const motivo = document.getElementById("txtMotivoExclusao").value.trim();
     if (!nome) return;
 
+    delete mesesLimpos[iso.slice(0, 7)];
     ensureDiaAjuste(iso);
     pessoasDiaAjustes[iso].add = pessoasDiaAjustes[iso].add.filter(p => p.nome.toLowerCase() !== nome.toLowerCase());
     pessoasDiaAjustes[iso].rem = pessoasDiaAjustes[iso].rem.filter(r => r.nome.toLowerCase() !== nome.toLowerCase());
     pessoasDiaAjustes[iso].rem.push({ nome, motivo });
 
-    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    persistirEstadoCalendario();
     renderAll();
     abrirModalPessoasDia(iso);
   }
@@ -1605,11 +1690,12 @@
     const obs = document.getElementById("txtAddObs").value.trim();
     if (!nome) return;
 
+    delete mesesLimpos[iso.slice(0, 7)];
     ensureDiaAjuste(iso);
     pessoasDiaAjustes[iso].rem = pessoasDiaAjustes[iso].rem.filter(r => r.nome.toLowerCase() !== nome.toLowerCase());
     pessoasDiaAjustes[iso].add.push({ nome, cidade, turno, obs });
 
-    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    persistirEstadoCalendario();
     renderAll();
     abrirModalPessoasDia(iso);
   }
@@ -1618,14 +1704,15 @@
     if (!pessoasDiaAjustes[iso] || !pessoasDiaAjustes[iso][tipo]) return;
     pessoasDiaAjustes[iso][tipo].splice(idx, 1);
     cleanupDiaAjuste(iso);
-    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    persistirEstadoCalendario();
     renderAll();
     abrirModalPessoasDia(iso);
   }
 
   function preencherMesAutomatico() {
     const ym = document.getElementById("selectMes").value;
-    if (!ym || ym <= "2026-12") return;
+    if (!ym) return;
+    delete mesesLimpos[ym];
     const [year, month] = ym.split("-").map(Number);
     const lastDay = new Date(year, month, 0).getDate();
     for (let d = 1; d <= lastDay; d++) {
@@ -1634,7 +1721,7 @@
         escalaOverrides[iso] = { tipo: "AUTO", incluir12x36: "SIM", obs: "" };
       }
     }
-    localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
+    persistirEstadoCalendario();
     renderAll();
   }
 
@@ -1647,8 +1734,8 @@
     Object.keys(pessoasDiaAjustes).forEach(k => {
       if (k.startsWith(ym)) delete pessoasDiaAjustes[k];
     });
-    localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
-    localStorage.setItem("ampere_pessoas_dia_v1", JSON.stringify(pessoasDiaAjustes));
+    mesesLimpos[ym] = true;
+    persistirEstadoCalendario();
     renderAll();
   }
 
@@ -1658,15 +1745,16 @@
     const tipo = document.getElementById("ovTipo").value;
     const incluir12x36 = document.getElementById("ovIncluir12x36").value;
     const obs = document.getElementById("ovObs").value.trim();
+    delete mesesLimpos[dataIso.slice(0, 7)];
     escalaOverrides[dataIso] = { tipo, incluir12x36, obs };
-    localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
+    persistirEstadoCalendario();
     document.getElementById("formOverride").reset();
     renderAll();
   }
 
   function removerOverride(dataIso) {
     delete escalaOverrides[dataIso];
-    localStorage.setItem("ampere_escala_overrides_v2", JSON.stringify(escalaOverrides));
+    persistirEstadoCalendario();
     renderAll();
   }
 
